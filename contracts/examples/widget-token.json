@@ -1,0 +1,182 @@
+{
+  "status": {
+    "configured": true,
+    "createdAt": "2026-03-07T18:00:00Z",
+    "lastUsedAt": "2026-03-08T15:00:00Z"
+  },
+  "statusEmpty": {
+    "configured": false,
+    "createdAt": null,
+    "lastUsedAt": null
+  },
+  "issued": {
+    "token": "demo-widget-token-0123456789abcdef",
+    "endpoint": "https://api.example.test/internal/widget/summary",
+    "createdAt": "2026-03-07T18:00:00Z"
+  },
+  "summary": {
+    "at": "2026-03-07T15:00:00Z",
+    "version": "demo-2026-03-06-v1",
+    "cutoff": "2026-03-06",
+    "currency": "USD",
+    "month": {
+      "spentCents": 10000,
+      "coverage": "complete",
+      "from": "2026-03-01",
+      "pendingCents": 0,
+      "incomeCents": 0,
+      "compare": {
+        "label": "上月同期",
+        "cents": 9000,
+        "points": [
+          2000,
+          4200,
+          4200,
+          5100,
+          6700,
+          9000
+        ]
+      },
+      "days": [
+        {
+          "date": "2026-03-01",
+          "spentCents": 4000,
+          "pendingCents": 0
+        },
+        {
+          "date": "2026-03-02",
+          "spentCents": 5000,
+          "pendingCents": 0
+        },
+        {
+          "date": "2026-03-03",
+          "spentCents": 0,
+          "pendingCents": 0
+        },
+        {
+          "date": "2026-03-04",
+          "spentCents": 1500,
+          "pendingCents": 0
+        },
+        {
+          "date": "2026-03-05",
+          "spentCents": 0,
+          "pendingCents": 0
+        },
+        {
+          "date": "2026-03-06",
+          "spentCents": -500,
+          "pendingCents": 0
+        }
+      ],
+      "categories": [
+        {
+          "id": "groceries",
+          "label": "杂货",
+          "netCents": 7000,
+          "pendingCents": 0
+        },
+        {
+          "id": "dining",
+          "label": "餐饮",
+          "netCents": 4500,
+          "pendingCents": 0
+        }
+      ]
+    },
+    "yesterday": {
+      "date": "2026-03-06",
+      "spentCents": -500,
+      "pendingCents": 0,
+      "coverage": "complete"
+    },
+    "recent": [
+      {
+        "date": "2026-03-05",
+        "merchant": "Amazon",
+        "amountCents": 1000,
+        "categoryId": "groceries",
+        "pending": false
+      },
+      {
+        "date": "2026-03-04",
+        "merchant": "示例外卖平台",
+        "amountCents": 1500,
+        "categoryId": "dining",
+        "pending": false
+      },
+      {
+        "date": "2026-03-02",
+        "merchant": "示例餐厅",
+        "amountCents": 3000,
+        "categoryId": "dining",
+        "pending": false
+      },
+      {
+        "date": "2026-03-02",
+        "merchant": "Trader Joe's",
+        "amountCents": 2000,
+        "categoryId": "groceries",
+        "pending": false
+      },
+      {
+        "date": "2026-03-01",
+        "merchant": "Weee!",
+        "amountCents": 4000,
+        "categoryId": "groceries",
+        "pending": false
+      },
+      {
+        "date": "2026-02-28",
+        "merchant": "Weee!",
+        "amountCents": 2000,
+        "categoryId": "groceries",
+        "pending": false
+      },
+      {
+        "date": "2026-02-20",
+        "merchant": "Amazon",
+        "amountCents": 3000,
+        "categoryId": "shopping",
+        "pending": false
+      },
+      {
+        "date": "2026-02-14",
+        "merchant": "Mellow Mellow",
+        "amountCents": 850,
+        "categoryId": "dining",
+        "pending": false
+      }
+    ],
+    "week": {
+      "spentCents": 12000,
+      "coverage": "complete"
+    },
+    "year": {
+      "spentCents": 42850,
+      "coverage": "complete"
+    },
+    "outstandingCreditCardCents": 12000,
+    "netWorthCents": 129200,
+    "issues": 1,
+    "connectionsNeedingAttention": 0
+  },
+  "negative": [
+    {
+      "name": "请求体不能有字段",
+      "route": "POST /widget/token",
+      "body": {
+        "userId": "someone-else"
+      },
+      "status": 400,
+      "code": "BAD_REQUEST"
+    },
+    {
+      "name": "未登录",
+      "route": "GET /widget/token",
+      "status": 401,
+      "code": "UNAUTHENTICATED",
+      "scenario": "signed-out"
+    }
+  ]
+}

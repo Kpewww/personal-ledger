@@ -1,0 +1,15 @@
+{
+  "reports": [
+    {
+      "id": "demo-w-20260306-r1",
+      "kind": "weekly",
+      "period": {
+        "from": "2026-02-28",
+        "through": "2026-03-06"
+      },
+      "revision": 1,
+      "version": "demo-2026-03-06-v1",
+      "approvedAt": "2026-03-07T18:00:00Z"
+    }
+  ]
+}

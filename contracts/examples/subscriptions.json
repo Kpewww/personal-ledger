@@ -1,0 +1,33 @@
+{
+  "version": "demo-2026-03-06-v1",
+  "asOf": "2026-03-06",
+  "monthly": [
+    {
+      "key": "示例月付会员",
+      "name": "示例月付会员",
+      "amountCents": 2400,
+      "lastPostedOn": "2026-02-12",
+      "nextDueOn": "2026-03-12",
+      "settled": false
+    }
+  ],
+  "annual": [
+    {
+      "key": "示例年付会员",
+      "name": "示例年付会员",
+      "amountCents": 5500,
+      "lastPostedOn": "2026-01-20",
+      "nextDueOn": "2027-01-20",
+      "settled": true
+    }
+  ],
+  "cancelled": [
+    {
+      "key": "示例已取消服务",
+      "name": "示例已取消服务",
+      "endsOn": null
+    }
+  ],
+  "needsReview": [],
+  "reviewItems": []
+}

@@ -1,0 +1,78 @@
+{
+  "description": "反例：请求、期望状态码与错误 code。模拟服务和真实后端都应满足。",
+  "cases": [
+    {
+      "name": "未知连接的重新授权",
+      "route": "POST /connections/link-token",
+      "body": {
+        "connectionId": "unknown"
+      },
+      "status": 404,
+      "code": "NOT_FOUND"
+    },
+    {
+      "name": "多余字段",
+      "route": "POST /connections/link-token",
+      "body": {
+        "connectionId": "demo-a",
+        "products": [
+          "auth"
+        ]
+      },
+      "status": 400,
+      "code": "BAD_REQUEST"
+    },
+    {
+      "name": "非 Plaid 连接不能重新授权（固定快照）",
+      "route": "POST /connections/link-token",
+      "body": {
+        "connectionId": "demo-b"
+      },
+      "status": 409,
+      "code": "UNSUPPORTED"
+    },
+    {
+      "name": "连接能力未启用（未配置 Plaid 或生产未开通）",
+      "route": "POST /connections/link-token",
+      "body": {},
+      "scenario": "link-unavailable",
+      "status": 503,
+      "code": "SOURCE_UNAVAILABLE"
+    },
+    {
+      "name": "public token 与 connectionId 同时提交",
+      "route": "POST /connections/exchange",
+      "body": {
+        "publicToken": "public-sandbox-demo",
+        "connectionId": "demo-a"
+      },
+      "status": 400,
+      "code": "BAD_REQUEST"
+    },
+    {
+      "name": "public token 无效、过期或已使用",
+      "route": "POST /connections/exchange",
+      "body": {
+        "publicToken": "public-sandbox-used"
+      },
+      "status": 400,
+      "code": "BAD_REQUEST"
+    },
+    {
+      "name": "非 Plaid 连接不能重新授权（固定快照）",
+      "route": "POST /connections/exchange",
+      "body": {
+        "connectionId": "demo-b"
+      },
+      "status": 409,
+      "code": "UNSUPPORTED"
+    },
+    {
+      "name": "删除不存在或已删除的连接",
+      "route": "DELETE /connections/{id}",
+      "id": "unknown",
+      "status": 404,
+      "code": "NOT_FOUND"
+    }
+  ]
+}

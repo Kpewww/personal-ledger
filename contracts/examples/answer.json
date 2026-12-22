@@ -1,0 +1,49 @@
+{
+  "id": "demo-answer-1",
+  "origin": "app",
+  "version": "demo-2026-03-06-v1",
+  "period": {
+    "from": "2026-03-01",
+    "through": "2026-03-06"
+  },
+  "question": "为什么分类图比本月净消费高？",
+  "answer": "这是合成样例。正分类合计 $115.00，购物净退款为 $5.00，另收到 Zelle 分摊 $10.00，本月个人净消费为 $100.00。",
+  "evidence": [
+    {
+      "label": "饼图分母",
+      "valueCents": 11500,
+      "field": "spending.pieDenominatorCents",
+      "period": {
+        "from": "2026-03-01",
+        "through": "2026-03-06"
+      }
+    },
+    {
+      "label": "购物净退款",
+      "valueCents": -500,
+      "field": "spending.negativeCategoryNetCents",
+      "period": {
+        "from": "2026-03-01",
+        "through": "2026-03-06"
+      }
+    },
+    {
+      "label": "Zelle 分摊",
+      "valueCents": 1000,
+      "field": "month.zelleSplitCents",
+      "period": {
+        "from": "2026-03-01",
+        "through": "2026-03-06"
+      }
+    },
+    {
+      "label": "本月个人净消费",
+      "valueCents": 10000,
+      "field": "month.personalNetCents",
+      "period": {
+        "from": "2026-03-01",
+        "through": "2026-03-06"
+      }
+    }
+  ]
+}

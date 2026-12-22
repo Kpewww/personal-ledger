@@ -1,0 +1,25 @@
+{
+  "positive": [
+    {"id": "large_charge-tx-301", "kind": "large_charge", "severity": "warn",
+     "text": "3 月 3 日 示例家电 单笔 $350.00，超过 $300.00。", "amountCents": 35000, "postedOn": "2026-03-03", "merchant": "示例家电"},
+    {"id": "duplicate_charge-tx-302", "kind": "duplicate_charge", "severity": "warn",
+     "text": "示例影院 在 3 月 1 日和 3 月 2 日各扣 $42.00，可能是重复扣款。", "amountCents": 4200, "postedOn": "2026-03-02", "merchant": "示例影院"},
+    {"id": "new_merchant_large-tx-303", "kind": "new_merchant_large", "severity": "info",
+     "text": "3 月 4 日 首次在 示例新店 消费 $150.00，请确认是本人。", "amountCents": 15000, "postedOn": "2026-03-04", "merchant": "示例新店"},
+    {"id": "subscription_price_change-tx-304", "kind": "subscription_price_change", "severity": "info",
+     "text": "3 月 3 日 示例流媒体 扣了 $18.00，之前每月都是 $15.00，金额上涨了。", "amountCents": 1800, "postedOn": "2026-03-03", "merchant": "示例流媒体"},
+    {"id": "refund_unmatched-tx-305", "kind": "refund_unmatched", "severity": "info",
+     "text": "示例退款 −$4.00 没有找到对应的原支出，未计入。", "amountCents": -400, "postedOn": "2026-03-03", "merchant": null},
+    {"id": "category_spike-dining", "kind": "category_spike", "severity": "info",
+     "text": "餐饮这周花了 $90.00，平时每周大约 $20.00，高了 350%。", "amountCents": 9000, "postedOn": null, "merchant": null}
+  ],
+  "negative": [
+    {"name": "未知提示类型", "value": {"id": "x", "kind": "fraud", "severity": "warn", "text": "x", "amountCents": 1, "postedOn": null, "merchant": null}},
+    {"name": "缺少 merchant 字段", "value": {"id": "x", "kind": "large_charge", "severity": "warn", "text": "x", "amountCents": 1, "postedOn": null}},
+    {"name": "金额不是整数美分", "value": {"id": "x", "kind": "large_charge", "severity": "warn", "text": "x", "amountCents": 350.5, "postedOn": null, "merchant": null}},
+    {"name": "未知严重度", "value": {"id": "x", "kind": "large_charge", "severity": "critical", "text": "x", "amountCents": 1, "postedOn": null, "merchant": null}}
+  ],
+  "actionNegative": [
+    {"name": "放行或验收附带参数", "value": {"note": "请快点"}}
+  ]
+}

@@ -1,0 +1,3599 @@
+openapi: 3.1.0
+info:
+  title: 个人资产简报 API
+  version: 1.0.0
+  description: 所有金额为美元整数美分。正式环境只允许已授权本人。基础读操作不会刷新银行。
+servers:
+- url: /api/v1
+security:
+- sessionCookie: []
+paths:
+  /dashboard:
+    get:
+      operationId: getDashboard
+      summary: 读取同一版看板；省略版本时读取最新已提交版
+      description: |
+        省略 version 时响应带 `ETag: "<版本号>"`。请求带 `If-None-Match: "<版本号>"` 且最新版本没变时回 304、没有正文，
+        供前端定时检查有没有新版本，不必每次传整份看板。带 version 参数的读取不看 If-None-Match。
+      parameters:
+      - name: version
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+      - name: If-None-Match
+        in: header
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+        '304':
+          description: 最新版本就是 If-None-Match 给的版本，没有正文
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '503':
+          $ref: '#/components/responses/Error503'
+      security:
+      - sessionCookie: []
+      - ledgerOAuth:
+        - ledger:read
+  /subscriptions:
+    get:
+      operationId: getSubscriptions
+      summary: 读取指定版本的订阅
+      parameters:
+      - name: version
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscriptions'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+      security:
+      - sessionCookie: []
+      - ledgerOAuth:
+        - ledger:read
+  /assistant/messages:
+    post:
+      operationId: assistantMessage
+      summary: 和管家对话；本人说明某笔是什么后，管家改规则并重新发布数据
+      description: |
+        前端保存对话，每次把最近的对话（最多 20 条，最后一条是本人说的）整体发来；服务端不保存对话正文。
+        管家只能通过规则改归类（商户类别、转账收款人类别、订阅标记），不能改金额。
+        有改动时 actions 非空、version 为重新发布后的版本，前端随后重新读取看板和订阅。
+        每人每天有消息数上限，超出返回 429。没有配置模型时返回 503 AI_UNAVAILABLE。
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistantRequest'
+      responses:
+        '200':
+          description: 管家的回答
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistantReply'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+      security:
+      - sessionCookie: []
+  /subscriptions/marks:
+    post:
+      operationId: markSubscription
+      summary: 手动标记订阅：已停、是订阅（可手动添加）或不是订阅
+      description: |
+        按规范化商户名（订阅行里的 key）保存；没给 key 时由 name 生成，用于手动添加订阅。
+        保存后服务端重新发布数据，返回最新版本号；前端随后重新读取看板和订阅。
+        已停（stopped）：之后若再出现扣款，订阅会回到列表，并在 reviewItems 里提示。
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionMarkRequest'
+      responses:
+        '200':
+          description: 已保存
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionMarkResult'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+  /subscriptions/marks/{id}:
+    delete:
+      operationId: clearSubscriptionMark
+      summary: 撤销对某个订阅的手动标记，恢复自动判断（本来没有标记时同样返回 204）
+      parameters:
+      - name: id
+        in: path
+        description: 订阅行的 key（URL 编码）
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 120
+      responses:
+        '204':
+          description: 已撤销
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+  /reports:
+    get:
+      operationId: listReports
+      summary: 按新到旧列出已验收的冻结报告
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportIndex'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+      - ledgerOAuth:
+        - ledger:read
+  /reports/{id}:
+    get:
+      operationId: getReport
+      summary: 按不可变 ID 读取整份报告
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      security:
+      - sessionCookie: []
+      - ledgerOAuth:
+        - ledger:read
+  /report-jobs:
+    get:
+      operationId: listReportJobs
+      summary: 列出本人的周报/月报作业（Plan、草稿与已冻结），新到旧
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportJobList'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+    post:
+      operationId: createQuickReportJob
+      summary: 立即生成简报：按所选范围建作业（同一日期范围复用已有作业）并直接放行；点击即放行，写审计
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuickReportRequest'
+      responses:
+        '202':
+          description: 已放行；status 为 generating 或已完成的 draft / check_failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportJob'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+  /report-jobs/{id}:
+    get:
+      operationId: getReportJob
+      summary: 读取一项报告作业（轮询生成进度）
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportJob'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /report-jobs/{id}/authorize:
+    post:
+      operationId: authorizeReportJob
+      summary: 放行 Plan：读取新交易、核账并生成草稿；只有本人可放行，每次放行写审计
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportJobAction'
+      responses:
+        '202':
+          description: 已放行；status 为 generating（后台生成）或已完成的 draft / check_failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportJob'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+  /report-jobs/{id}/approve:
+    post:
+      operationId: approveReportJob
+      summary: 验收草稿并冻结为不可变报告；只接受 status=draft
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportJobAction'
+      responses:
+        '200':
+          description: 已冻结；reportId 指向新报告
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportJob'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+  /sync-jobs:
+    post:
+      operationId: requestSync
+      summary: 按连接请求更新，相同幂等键重放同一作业
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncRequest'
+      responses:
+        '202':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncJob'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /sync-jobs/{id}:
+    get:
+      operationId: getSyncJob
+      summary: 读取本人作业状态
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncJob'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /analysis/ask:
+    post:
+      operationId: askAnalysis
+      summary: 针对指定版本提问，显式保存前不进入已存清单
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Ask'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Answer'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /analyses:
+    get:
+      operationId: listAnalyses
+      summary: 读取本人保存的选定问答
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisList'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+      - ledgerOAuth:
+        - analysis:read
+    post:
+      operationId: saveAnalysis
+      summary: 保存指定回答并返回可跨端读回的记录
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveAnswer'
+      security:
+      - sessionCookie: []
+      - ledgerOAuth:
+        - analysis:write
+      responses:
+        '201':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Answer'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+  /analyses/{id}:
+    get:
+      operationId: getAnalysis
+      summary: 按保存 ID 读取同一记录
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Answer'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      security:
+      - sessionCookie: []
+      - ledgerOAuth:
+        - analysis:read
+    delete:
+      operationId: deleteAnalysis
+      summary: 删除本人保存的分析
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - sessionCookie: []
+      responses:
+        '204':
+          description: 成功
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /connections/link-token:
+    post:
+      operationId: createLinkToken
+      summary: 为新建连接或重新授权（update mode）生成短期 Link token；不返回任何银行 token
+      description: |
+        省略 connectionId 时为新建连接；给出 connectionId 时为该连接的重新授权（Plaid update mode）。
+        Link token 短期有效，只用于在浏览器里打开 Plaid Link。OAuth 机构返回本站后，
+        前端用同一个 linkToken 和返回地址重新初始化 Link，完成后再调用 /connections/exchange。
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkTokenRequest'
+      responses:
+        '201':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkToken'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /connections/exchange:
+    post:
+      operationId: completeLink
+      summary: Link 完成后由服务端交换 public token（新建）或确认重新授权，并排队首次同步
+      description: |
+        新建：提交 Link onSuccess 给出的一次性 publicToken，服务端换取并加密保存 access token。
+        重新授权：update mode 完成后提交 connectionId（不需要 publicToken）。
+        两种情况都返回连接摘要和一个同步作业；同步结果照常用 GET /sync-jobs/{id} 查询，
+        成功后看板版本更新。重复提交同一幂等键返回首次结果。
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkCompletion'
+      responses:
+        '202':
+          description: 已受理
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkResult'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /connections/{id}:
+    delete:
+      operationId: deleteConnection
+      summary: 撤销本人的一个连接：上游删除授权、删除密文 token，之后的看板版本不再包含该连接
+      description: |
+        服务端先请求上游撤销授权（Plaid /item/remove），再删除加密的 access token 和同步游标，
+        并发布不含该连接的新看板版本。已冻结的报告不受影响。重复删除返回 404。
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - sessionCookie: []
+      responses:
+        '204':
+          description: 成功
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /session/link:
+    post:
+      operationId: requestLoginLink
+      summary: 请求邮箱登录链接；无论邮箱是否被允许都返回 202，只有本人邮箱会收到邮件
+      description: |
+        服务端只向配置的本人邮箱发送登录链接，其他地址静默忽略（不透露账号是否存在）。
+        链接形如 `<站点>/?login_token=<一次性令牌>`，15 分钟内有效。前端读取后用 POST /session/verify 换取会话，
+        并立即从地址栏移除该参数。同一邮箱请求过于频繁返回 429。
+      security: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginLinkRequest'
+      responses:
+        '202':
+          description: 已受理（不代表邮箱被允许）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginLinkAccepted'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /session/verify:
+    post:
+      operationId: verifyLoginLink
+      summary: 用登录链接中的一次性令牌换取会话 cookie
+      description: |
+        成功时以 `Set-Cookie: finance_session=…; HttpOnly; Secure; SameSite=Lax; Path=/` 签发会话。
+        令牌无效、过期或已使用返回 401。用 POST 而非 GET，避免邮件安全扫描器预取链接时用掉令牌。
+      security: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionVerifyRequest'
+      responses:
+        '200':
+          description: 已登录
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionInfo'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /session/register:
+    post:
+      operationId: registerWithInvite
+      summary: 凭管理员给的邀请链接注册朋友账号；朋友名额已满时改为向管理员发申请（202）
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: 注册成功并已登录（同时设置会话 Cookie）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionInfo'
+        '202':
+          description: 名额已满，已向管理员发申请，批准后用同样的用户名和密码登录
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterPending'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /me:
+    get:
+      operationId: getMe
+      summary: 当前账号：角色、是否管理员、AI 同意状态、银行上限与已用、待处理的申请
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+  /me/settings:
+    post:
+      operationId: updateMySettings
+      summary: 修改本人设置（目前只有是否同意把交易发给 AI）
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MySettingsRequest'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+  /me/password:
+    post:
+      operationId: changeMyPassword
+      summary: 修改密码（只对邀请注册的账号有效；配置里的账号返回 409）
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '204':
+          description: 已修改
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+      security:
+      - sessionCookie: []
+  /me/export:
+    get:
+      operationId: exportMyData
+      summary: 导出本人数据（JSON 下载：看板、逐笔判定、订阅、本人确认的规则、收据摘要；不含令牌和邮件原文）
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyExport'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+  /me/delete:
+    post:
+      operationId: deleteMyLedger
+      summary: 邀请注册的朋友删除自己的账本（先撤销所有银行授权，再删除全部数据）；其他账号返回 403
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteMeRequest'
+      responses:
+        '204':
+          description: 已删除并退出登录
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+  /me/requests:
+    post:
+      operationId: requestMore
+      summary: 向管理员申请（目前只有多连一家银行）；已有待处理的同类申请时返回那一条
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoreRequest'
+      responses:
+        '201':
+          description: 已提交
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessRequest'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+  /admin/invites:
+    post:
+      operationId: createInvite
+      summary: 管理员生成一次性邀请链接（链接只在这次响应里出现）
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        '201':
+          description: 已生成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InviteCreated'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+    get:
+      operationId: listInvites
+      summary: 管理员查看邀请（不含邀请码）
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InviteList'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+  /admin/invites/{id}:
+    delete:
+      operationId: revokeInvite
+      summary: 管理员撤销还没用过的邀请
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      responses:
+        '204':
+          description: 已撤销
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      security:
+      - sessionCookie: []
+  /admin/users:
+    get:
+      operationId: listUsers
+      summary: 管理员查看所有账号、名额、银行连接数和 AI 用量
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUsers'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+  /admin/users/{id}/disable:
+    post:
+      operationId: disableUser
+      summary: 停用邀请来的朋友账号（立即退出登录）
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        '204':
+          description: 已停用
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      security:
+      - sessionCookie: []
+  /admin/users/{id}/enable:
+    post:
+      operationId: enableUser
+      summary: 重新启用朋友账号
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        '204':
+          description: 已启用
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      security:
+      - sessionCookie: []
+  /admin/users/{id}/banks:
+    post:
+      operationId: setUserBankLimit
+      summary: 管理员单独设定某位朋友的银行上限（0–20，可调高也可调低）
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BankLimitRequest'
+      responses:
+        '204':
+          description: 已设定
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      security:
+      - sessionCookie: []
+  /admin/users/{id}/reset-link:
+    post:
+      operationId: createResetLink
+      summary: 管理员给朋友生成一次性重置密码链接（24 小时有效，只在这次响应里出现；再生成时旧链接作废）
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        '201':
+          description: 已生成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetLink'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      security:
+      - sessionCookie: []
+  /session/reset:
+    post:
+      operationId: resetPasswordWithLink
+      summary: 凭重置链接设新密码，成功后直接登录（旧会话全部失效）
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '200':
+          description: 已重置并登录（同时设置会话 Cookie）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionInfo'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /admin/requests:
+    get:
+      operationId: listAccessRequests
+      summary: 管理员查看申请（谁申请、申请什么、备注、状态）
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessRequestList'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+  /admin/requests/{id}/approve:
+    post:
+      operationId: approveAccessRequest
+      summary: 批准申请：join 直接开通账号；bank 给这位朋友多一个银行名额
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessRequest'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+      security:
+      - sessionCookie: []
+  /admin/requests/{id}/reject:
+    post:
+      operationId: rejectAccessRequest
+      summary: 拒绝申请
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessRequest'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+      security:
+      - sessionCookie: []
+  /session/password:
+    post:
+      operationId: passwordLogin
+      summary: 用用户名和密码换取会话 cookie
+      description: |
+        账号由服务端配置，网站上不能注册。成功时签发与 /session/verify 相同的 `finance_session` cookie。
+        用户名不存在和密码错误一律返回 401，不透露是哪一项错了。同一用户名或全站尝试过于频繁返回 429。
+      security: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordLoginRequest'
+      responses:
+        '200':
+          description: 已登录
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionInfo'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '429':
+          $ref: '#/components/responses/Error429'
+  /evidence/token:
+    get:
+      operationId: getEvidenceToken
+      summary: 收据推送（Gmail 脚本）的状态：是否已生成令牌、最近一次推送时间、已收到的邮件数
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenceTokenStatus'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+    post:
+      operationId: issueEvidenceToken
+      summary: 生成（或重新生成）收据推送令牌，并返回已填好地址和令牌的脚本；令牌只在这次响应里出现
+      description: |
+        每个账号只有一个有效令牌，重新生成会让旧令牌立即失效。服务端只保存令牌的 SHA-256。
+        返回的 script 是完整的 Google Apps Script，复制到 script.google.com 运行 install 即可。
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        '201':
+          description: 已生成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenceTokenIssued'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+    delete:
+      operationId: revokeEvidenceToken
+      summary: 停用收据推送令牌（已导入的证据保留）
+      responses:
+        '204':
+          description: 已停用（本来没有令牌时同样返回 204）
+        '401':
+          $ref: '#/components/responses/Error401'
+      security:
+      - sessionCookie: []
+  /widget/token:
+    get:
+      operationId: getWidgetToken
+      summary: 手机小组件只读令牌的状态：是否已生成、生成时间、最近一次读取时间
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetTokenStatus'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+    post:
+      operationId: issueWidgetToken
+      summary: 生成（或重新生成）手机小组件的只读令牌；令牌只在这次响应里出现
+      description: |
+        每个账号只有一个有效令牌，重新生成会让旧令牌立即失效。服务端只保存令牌的 SHA-256。
+        令牌只能读 endpoint 给出的小组件摘要（不在前端契约内），不能登录、不能读看板、不能改任何东西。
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        '201':
+          description: 已生成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetTokenIssued'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+    delete:
+      operationId: revokeWidgetToken
+      summary: 作废手机小组件令牌
+      responses:
+        '204':
+          description: 已作废（本来没有令牌时同样返回 204）
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+  /session:
+    get:
+      operationId: getSession
+      summary: 读取当前会话；未登录返回 401
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionInfo'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      security:
+      - sessionCookie: []
+    delete:
+      operationId: endSession
+      summary: 退出登录：作废当前会话并清除 cookie
+      responses:
+        '204':
+          description: 已退出（未登录时同样返回 204）
+      security:
+      - sessionCookie: []
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: finance_session
+    ledgerOAuth:
+      type: oauth2
+      description: MCP 私有连接。下列相对路径是本项目计划提供的授权入口。
+      flows:
+        authorizationCode:
+          authorizationUrl: /oauth/authorize
+          tokenUrl: /oauth/token
+          scopes:
+            ledger:read: 读取本人已授权汇总和报告
+            analysis:read: 读取本人保存的问答
+            analysis:write: 保存本人选定的回答
+  responses:
+    Error400:
+      description: 输入无效
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error401:
+      description: 登录已失效或没有有效凭证
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error403:
+      description: 非本人或权限范围不足
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error404:
+      description: 该资源不存在
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error409:
+      description: 版本已失效、操作不支持或幂等键冲突；按 code 区分
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error429:
+      description: 限频或预算达到上限
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error503:
+      description: 数据源或模型能力暂不可用
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Period:
+      type: object
+      required:
+      - from
+      - through
+      properties:
+        from:
+          type: string
+          format: date
+        through:
+          type: string
+          format: date
+    Account:
+      type: object
+      required:
+      - label
+      - kind
+      - positionCents
+      - balanceAsOf
+      properties:
+        label:
+          type: string
+        kind:
+          type: string
+          enum:
+          - cash
+          - credit_card
+          - investment
+          - other_asset
+          - other_liability
+        positionCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+          description: 从本人视角，资产为正、负债为负；溢缴为正。
+        creditLimitCents:
+          type: integer
+          minimum: 1
+          description: 信用卡额度（美分），来源给出时才有；其他账户和旧版本数据没有此字段。
+        balanceAsOf:
+          oneOf:
+          - type: string
+            format: date-time
+            pattern: ^\d{4}-\d{2}-\d{2}[Tt].+([Zz]|[+-]\d{2}:\d{2})$
+          - type: string
+            format: date
+          - type: 'null'
+          description: 保留来源精度。仅日期不补成午夜。
+    Connection:
+      type: object
+      required:
+      - id
+      - institution
+      - status
+      - coverage
+      - transactionSourceUpdatedAt
+      - appLastSuccessfulReadAt
+      - canRequestUpdate
+      - accounts
+      properties:
+        id:
+          type: string
+          minLength: 1
+        institution:
+          type: string
+        status:
+          type: string
+          enum:
+          - ready
+          - partial
+          - syncing
+          - stale
+          - reauth_required
+          - failed
+          - unavailable
+        coverage:
+          anyOf:
+          - $ref: '#/components/schemas/Period'
+          - type: 'null'
+        transactionSourceUpdatedAt:
+          oneOf:
+          - type: string
+            format: date-time
+            pattern: ^\d{4}-\d{2}-\d{2}[Tt].+([Zz]|[+-]\d{2}:\d{2})$
+          - type: string
+            format: date
+          - type: 'null'
+          description: 保留来源精度。仅日期不补成午夜。
+        appLastSuccessfulReadAt:
+          anyOf:
+          - type: string
+            format: date-time
+            pattern: ^\d{4}-\d{2}-\d{2}[Tt].+([Zz]|[+-]\d{2}:\d{2})$
+          - type: 'null'
+        canRequestUpdate:
+          type: boolean
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+    Totals:
+      type: object
+      required:
+      - period
+      - categoryNetCents
+      - zelleSplitCents
+      - personalNetCents
+      - coverage
+      properties:
+        period:
+          $ref: '#/components/schemas/Period'
+        categoryNetCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        zelleSplitCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        personalNetCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        coverage:
+          type: string
+          enum:
+          - complete
+          - partial
+          - unavailable
+    Breakdown:
+      type: object
+      required:
+      - label
+      - netCents
+      properties:
+        label:
+          type: string
+        netCents:
+          type: integer
+          description: 美元整数美分，保留符号。
+    Category:
+      type: object
+      required:
+      - id
+      - label
+      - netCents
+      - breakdown
+      properties:
+        id:
+          type: string
+          minLength: 1
+        label:
+          type: string
+        netCents:
+          type: integer
+          description: 美元整数美分，保留符号。
+        breakdown:
+          type: array
+          items:
+            $ref: '#/components/schemas/Breakdown'
+    DayPoint:
+      type: object
+      required:
+      - day
+      - date
+      - cumulativeCents
+      - sampleCount
+      properties:
+        day:
+          type: integer
+          minimum: 1
+          maximum: 31
+        date:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        cumulativeCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        sampleCount:
+          type: integer
+          minimum: 0
+    Series:
+      type: object
+      required:
+      - id
+      - label
+      - sourceMonths
+      - points
+      properties:
+        id:
+          type: string
+          minLength: 1
+        label:
+          type: string
+        sourceMonths:
+          type: array
+          items:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayPoint'
+    Option:
+      type: object
+      required:
+      - id
+      - label
+      - seriesId
+      - commonDays
+      - unavailableReason
+      properties:
+        id:
+          type: string
+          minLength: 1
+        label:
+          type: string
+        seriesId:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        commonDays:
+          type: integer
+          minimum: 0
+          maximum: 31
+        unavailableReason:
+          anyOf:
+          - type: string
+          - type: 'null'
+    Spending:
+      type: object
+      required:
+      - categories
+      - pieDenominatorCents
+      - negativeCategoryNetCents
+      - currentSeriesId
+      - defaultOptionId
+      - series
+      - options
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+        pieDenominatorCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        negativeCategoryNetCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        currentSeriesId:
+          type: string
+          minLength: 1
+        defaultOptionId:
+          type: string
+          minLength: 1
+        series:
+          type: array
+          items:
+            $ref: '#/components/schemas/Series'
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/Option'
+        monthSeries:
+          type: array
+          description: |
+            自选月份可用的年月（可选字段，兼容旧客户端与旧冻结报告）。历史月指向 series 中 1 日到月末的完整自然月序列，
+            未覆盖的日期 cumulativeCents 为 null；报告当月指向 currentSeriesId（截至报告日）。原同期选项引用的截断序列保持不变。
+          items:
+            $ref: '#/components/schemas/MonthSeriesRef'
+        pendingDays:
+          type: array
+          description: 本月（整月）待入账按消费日期分组（只含像消费的支出），不计入任何正式合计，供月度趋势画虚线占位、在当天明细里标“待入账”、本月消费分类“含待入账”时按类别加上。没有时省略。
+          items:
+            type: object
+            required:
+            - date
+            - totalCents
+            - items
+            properties:
+              date:
+                type: string
+                format: date
+              totalCents:
+                type: integer
+              items:
+                type: array
+                items:
+                  type: object
+                  required:
+                  - merchant
+                  - amountCents
+                  properties:
+                    merchant:
+                      type: string
+                    amountCents:
+                      type: integer
+                    categoryId:
+                      anyOf:
+                      - type: string
+                      - type: 'null'
+                      description: 银行给的初判类别，可能为空；“含待入账”的分类按它加上。
+        incomeDays:
+          type: array
+          description: 可选。本月截至报告日已入账的收入（工资、利息等流入；不含本人互转、退款和朋友转来的分摊 Zelle），按入账日分组，金额为正数。只供月度趋势画“本月收入”线，不计入任何消费合计。没有收入时省略；旧客户端可忽略。
+          items:
+            type: object
+            required:
+            - date
+            - totalCents
+            - items
+            properties:
+              date:
+                type: string
+                format: date
+              totalCents:
+                type: integer
+                minimum: 0
+              items:
+                type: array
+                items:
+                  type: object
+                  required:
+                  - merchant
+                  - amountCents
+                  properties:
+                    merchant:
+                      type: string
+                      description: 付款方或银行描述
+                    amountCents:
+                      type: integer
+                      minimum: 0
+        dayItems:
+          type: array
+          description: 可选。本月截至报告日、每天计入分类的逐笔消费，按日期升序，只列有消费的日期。旧客户端与旧冻结报告没有该字段。
+          items:
+            $ref: '#/components/schemas/DayItems'
+        monthCategories:
+          type: array
+          description: |
+            可选。报告月之前、有覆盖的每个整月的分类与逐笔明细，按月份升序，供“本月消费分类”切换月份。
+            结构同 CategoryPeriod，另加 month 与 dayItems。旧客户端与旧冻结报告没有该字段。
+          items:
+            $ref: '#/components/schemas/MonthCategories'
+    MonthCategories:
+      allOf:
+      - $ref: '#/components/schemas/CategoryPeriod'
+      - type: object
+        required:
+        - month
+        - dayItems
+        properties:
+          month:
+            type: string
+            pattern: ^\d{4}-\d{2}$
+          dayItems:
+            type: array
+            items:
+              $ref: '#/components/schemas/DayItems'
+    MonthSeriesRef:
+      type: object
+      required:
+      - month
+      - seriesId
+      - coverage
+      - isReportMonth
+      properties:
+        month:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        seriesId:
+          type: string
+          minLength: 1
+        coverage:
+          type: string
+          enum:
+          - complete
+          - partial
+          - unavailable
+        isReportMonth:
+          type: boolean
+    CategoryPeriods:
+      type: object
+      description: |
+        近 7 日与本年的分类汇总，结构、规则和整数美分口径与本月 spending.categories 相同。
+        可选字段（兼容旧客户端与旧冻结报告）；新版本的看板总会提供。
+      required:
+      - week
+      - year
+      properties:
+        week:
+          $ref: '#/components/schemas/CategoryPeriod'
+        year:
+          $ref: '#/components/schemas/CategoryPeriod'
+    CategoryPeriod:
+      type: object
+      required:
+      - period
+      - coverage
+      - categories
+      - pieDenominatorCents
+      - negativeCategoryNetCents
+      properties:
+        period:
+          $ref: '#/components/schemas/Period'
+        coverage:
+          type: string
+          enum:
+          - complete
+          - partial
+          - unavailable
+          description: partial 时只含已知部分；unavailable 时 categories 为空、金额为 null。
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+        pieDenominatorCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        negativeCategoryNetCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+    Issue:
+      type: object
+      required:
+      - kind
+      - text
+      - amountCents
+      - includedInSpending
+      - currentImpactCents
+      properties:
+        kind:
+          type: string
+          enum:
+          - pending
+          - refund_unmatched
+          - excluded
+          - ownership
+          - classification
+          - coverage
+          - balance
+          - revision
+        text:
+          type: string
+        amountCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        includedInSpending:
+          type: boolean
+        currentImpactCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        occurredOn:
+          type: string
+          format: date
+          description: 待入账：消费发生的日期（银行给出时才有）。
+        occurredAt:
+          type: string
+          format: date-time
+          description: 待入账：消费发生的时间点（银行给出时才有，带时区）。
+    Dashboard:
+      type: object
+      required:
+      - version
+      - rulesVersion
+      - sourceMode
+      - timezone
+      - currency
+      - cutoff
+      - includesPartialToday
+      - week
+      - month
+      - outstandingCreditCardCents
+      - creditOverpaymentCents
+      - assetsCents
+      - liabilitiesCents
+      - netWorthCents
+      - comparableNetWorthChangeCents
+      - balanceCoverage
+      - connections
+      - spending
+      - issues
+      - canAskGpt
+      properties:
+        version:
+          type: string
+          minLength: 1
+        rulesVersion:
+          type: string
+          minLength: 1
+        sourceMode:
+          type: string
+          enum:
+          - demo
+          - verified_snapshot
+          - connected
+        timezone:
+          const: America/Los_Angeles
+          type: string
+        currency:
+          const: USD
+          type: string
+        cutoff:
+          type: string
+          format: date
+        includesPartialToday:
+          type: boolean
+        week:
+          $ref: '#/components/schemas/Totals'
+        month:
+          $ref: '#/components/schemas/Totals'
+        year:
+          $ref: '#/components/schemas/Totals'
+          description: 可选。本年 1 月 1 日至报告日的合计（与 week、month 同一口径）。旧版本数据没有此字段。
+        recentDays:
+          type: array
+          maxItems: 90
+          description: 可选。截至报告日最近 90 天每天的个人净消费（与 week 同一口径：已入账、已扣 Zelle 分摊、不含待入账），旧到新，最后一项是报告日。供总览卡片选“昨日 / 近三日 / 近七日 / 某一日”。覆盖不可用的日子 personalNetCents 为 null。旧版本数据没有此字段，前端此时退回 week。
+          items:
+            type: object
+            required:
+            - date
+            - personalNetCents
+            - coverage
+            properties:
+              date:
+                type: string
+                format: date
+              personalNetCents:
+                anyOf:
+                - type: integer
+                - type: 'null'
+              coverage:
+                type: string
+                enum:
+                - complete
+                - partial
+                - unavailable
+        outstandingCreditCardCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        creditOverpaymentCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        assetsCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        liabilitiesCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        netWorthCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+          description: 已有的钱减所有还没还的钱：assetsCents − liabilitiesCents − pendingCardChargesCents − pendingCashChargesCents。
+        pendingCardChargesCents:
+          type: integer
+          minimum: 0
+          description: 信用卡上还没正式入账、不在银行余额里的消费净额（已被入账记录取代的不计）。旧版本数据没有此字段，按 0 理解。
+        pendingCashChargesCents:
+          type: integer
+          minimum: 1
+          description: 支票、储蓄等现金账户上还没正式入账、不在余额里的支出净额。没有时省略，按 0 理解。
+        comparableNetWorthChangeCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+          description: 只比较两期余额（不含待入账），口径与上期一致。
+        balanceCoverage:
+          type: string
+          enum:
+          - complete
+          - partial
+          - unavailable
+        connections:
+          type: array
+          items:
+            $ref: '#/components/schemas/Connection'
+        spending:
+          $ref: '#/components/schemas/Spending'
+        categoryPeriods:
+          $ref: '#/components/schemas/CategoryPeriods'
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/Issue'
+        canAskGpt:
+          type: boolean
+    Subscription:
+      type: object
+      required:
+      - name
+      - amountCents
+      - lastPostedOn
+      - settled
+      properties:
+        name:
+          type: string
+        amountCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        lastPostedOn:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        settled:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          description: 本月（年付为本年）是否已扣款。false 且 nextDueOn 晚于 asOf 表示还没到扣款日。
+        key:
+          type: string
+          minLength: 1
+          description: 规范化商户名，用于手动标记。旧版本数据没有此字段。
+        nextDueOn:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          description: 按上次扣款推算的下次扣款日。
+    AssistantRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - messages
+      properties:
+        messages:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - role
+            - content
+            properties:
+              role:
+                type: string
+                enum:
+                - user
+                - assistant
+              content:
+                type: string
+                minLength: 1
+                maxLength: 2000
+    AssistantReply:
+      type: object
+      required:
+      - reply
+      - actions
+      - version
+      properties:
+        reply:
+          type: string
+        actions:
+          type: array
+          items:
+            type: object
+            required:
+            - kind
+            - summary
+            properties:
+              kind:
+                type: string
+                enum:
+                - merchant_category
+                - payee_category
+                - subscription_mark
+              summary:
+                type: string
+        version:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+    SubscriptionReviewItem:
+      type: object
+      required:
+      - key
+      - name
+      - text
+      properties:
+        key:
+          type: string
+          minLength: 1
+        name:
+          type: string
+        text:
+          type: string
+    SubscriptionMarkRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - action
+      properties:
+        action:
+          type: string
+          enum:
+          - stopped
+          - active
+          - ignore
+          description: stopped 已停；active 是订阅（手动添加或确认）；ignore 不是订阅。
+        key:
+          type: string
+          minLength: 1
+          maxLength: 120
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        cadence:
+          type: string
+          enum:
+          - monthly
+          - annual
+        amountCents:
+          type: integer
+          minimum: 1
+    SubscriptionMark:
+      type: object
+      required:
+      - key
+      - action
+      - name
+      - cadence
+      - amountCents
+      - markedOn
+      properties:
+        key:
+          type: string
+          minLength: 1
+        action:
+          type: string
+          enum:
+          - stopped
+          - active
+          - ignore
+        name:
+          anyOf:
+          - type: string
+          - type: 'null'
+        cadence:
+          anyOf:
+          - type: string
+            enum:
+            - monthly
+            - annual
+          - type: 'null'
+        amountCents:
+          anyOf:
+          - type: integer
+          - type: 'null'
+        markedOn:
+          type: string
+          format: date
+    SubscriptionMarkResult:
+      type: object
+      required:
+      - mark
+      - version
+      properties:
+        mark:
+          $ref: '#/components/schemas/SubscriptionMark'
+        version:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+    CancelledSubscription:
+      type: object
+      required:
+      - name
+      - endsOn
+      properties:
+        name:
+          type: string
+        endsOn:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        key:
+          type: string
+          minLength: 1
+        lastPostedOn:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          description: 最后一次扣款日（自动判定停扣时给出）。
+    Subscriptions:
+      type: object
+      required:
+      - version
+      - asOf
+      - monthly
+      - annual
+      - cancelled
+      - needsReview
+      properties:
+        version:
+          type: string
+          minLength: 1
+        asOf:
+          type: string
+          format: date
+        monthly:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subscription'
+        annual:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subscription'
+        cancelled:
+          type: array
+          items:
+            $ref: '#/components/schemas/CancelledSubscription'
+        needsReview:
+          type: array
+          items:
+            type: string
+        reviewItems:
+          type: array
+          description: 与 needsReview 同样的内容，带 key，便于在页面上直接标记。旧版本数据没有此字段。
+          items:
+            $ref: '#/components/schemas/SubscriptionReviewItem'
+    ReportIndexEntry:
+      type: object
+      required:
+      - id
+      - kind
+      - period
+      - revision
+      - version
+      - approvedAt
+      properties:
+        id:
+          type: string
+          minLength: 1
+        kind:
+          type: string
+          enum:
+          - weekly
+          - monthly
+        period:
+          $ref: '#/components/schemas/Period'
+        revision:
+          type: integer
+          minimum: 1
+        version:
+          type: string
+          minLength: 1
+        approvedAt:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}[Tt].+([Zz]|[+-]\d{2}:\d{2})$
+        title:
+          type: string
+          minLength: 1
+          description: 可选。简报标题；旧报告没有，前端回退到“个人资产周报/月报”。
+        alertCount:
+          type: integer
+          minimum: 0
+          description: 可选。该报告的可疑支付提示条数；旧报告没有。
+    ReportIndex:
+      type: object
+      required:
+      - reports
+      properties:
+        reports:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportIndexEntry'
+    ReportSection:
+      type: object
+      required:
+      - kind
+      - totals
+      - categories
+      - comparableNetWorthChangeCents
+      - notes
+      properties:
+        kind:
+          type: string
+          enum:
+          - half_year
+          - annual
+        totals:
+          $ref: '#/components/schemas/Totals'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+        comparableNetWorthChangeCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        notes:
+          type: array
+          items:
+            type: string
+    Report:
+      type: object
+      required:
+      - header
+      - dashboard
+      - subscriptions
+      - highlights
+      - extraSections
+      properties:
+        header:
+          $ref: '#/components/schemas/ReportIndexEntry'
+        dashboard:
+          $ref: '#/components/schemas/Dashboard'
+        subscriptions:
+          $ref: '#/components/schemas/Subscriptions'
+        highlights:
+          type: array
+          items:
+            type: string
+        extraSections:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportSection'
+        brief:
+          $ref: '#/components/schemas/ReportBrief'
+        alerts:
+          type: array
+          description: 可选。旧报告没有该字段；新报告无提示时为空数组。
+          items:
+            $ref: '#/components/schemas/Alert'
+    ReportBrief:
+      type: object
+      description: 博客式简报。正文中的金额由服务端从账本填入，模型只负责措辞；校验不通过时改用规则稿。
+      required:
+      - title
+      - lede
+      - sections
+      - generator
+      properties:
+        title:
+          type: string
+          minLength: 1
+        lede:
+          type: string
+          minLength: 1
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/BriefSection'
+        generator:
+          type: object
+          required:
+          - kind
+          - model
+          properties:
+            kind:
+              type: string
+              enum:
+              - rules
+              - model
+            model:
+              anyOf:
+              - type: string
+                minLength: 1
+              - type: 'null'
+    BriefSection:
+      type: object
+      required:
+      - slot
+      - heading
+      - body
+      properties:
+        slot:
+          type: string
+          enum:
+          - spending
+          - categories
+          - subscriptions
+          - watch
+          - closing
+        heading:
+          type: string
+          minLength: 1
+        body:
+          type: string
+          minLength: 1
+    Alert:
+      type: object
+      description: 可疑支付提示。只作提醒，不改变任何金额口径。
+      required:
+      - id
+      - kind
+      - severity
+      - text
+      - amountCents
+      - postedOn
+      - merchant
+      properties:
+        id:
+          type: string
+          minLength: 1
+        kind:
+          type: string
+          enum:
+          - large_charge
+          - duplicate_charge
+          - new_merchant_large
+          - refund_unmatched
+          - subscription_price_change
+          - category_spike
+        severity:
+          type: string
+          enum:
+          - info
+          - warn
+        text:
+          type: string
+          minLength: 1
+        amountCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        postedOn:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        merchant:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+    QuickReportRequest:
+      type: object
+      required:
+      - range
+      properties:
+        range:
+          type: string
+          enum:
+          - last7
+          - month_to_date
+          description: 截止到昨天（PT）。last7 为近 7 天（周报口径）；month_to_date 为本月 1 日至昨天（月报口径，1 日当天为上个整月）。
+      additionalProperties: false
+    DayItems:
+      type: object
+      description: 某一天计入分类的逐笔消费（退款为负数），各项之和等于当天分类净额。
+      required:
+      - date
+      - items
+      properties:
+        date:
+          type: string
+          format: date
+        items:
+          type: array
+          items:
+            type: object
+            required:
+            - merchant
+            - categoryId
+            - amountCents
+            properties:
+              merchant:
+                type: string
+                minLength: 1
+              categoryId:
+                type: string
+                minLength: 1
+              amountCents:
+                type: integer
+                description: 美元整数美分，保留符号。
+              reason:
+                type: string
+                description: 可选。这一笔为什么归到这个类别（规则、联网识别、订单邮件拆分等），用于点开看详情。
+    ReportJobAction:
+      type: object
+      description: 放行与验收不需要额外参数；传空对象。
+      additionalProperties: false
+    ReportJobPlan:
+      type: object
+      required:
+      - expectedCoverage
+      - gaps
+      - method
+      properties:
+        expectedCoverage:
+          type: string
+          enum:
+          - complete
+          - partial
+          - unavailable
+        gaps:
+          type: array
+          items:
+            type: string
+        method:
+          type: string
+          minLength: 1
+    ReportJobDraft:
+      type: object
+      required:
+      - version
+      - brief
+      - alerts
+      - checks
+      properties:
+        version:
+          type: string
+          minLength: 1
+        brief:
+          $ref: '#/components/schemas/ReportBrief'
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Alert'
+        checks:
+          type: array
+          description: 已通过的核账检查名称。
+          items:
+            type: string
+    ReportJob:
+      type: object
+      required:
+      - id
+      - kind
+      - period
+      - status
+      - plan
+      - draft
+      - reportId
+      - message
+      - createdAt
+      - updatedAt
+      properties:
+        id:
+          type: string
+          minLength: 1
+        kind:
+          type: string
+          enum:
+          - weekly
+          - monthly
+        period:
+          $ref: '#/components/schemas/Period'
+        status:
+          type: string
+          enum:
+          - plan_pending
+          - generating
+          - draft
+          - check_failed
+          - frozen
+          - superseded
+        plan:
+          $ref: '#/components/schemas/ReportJobPlan'
+        draft:
+          anyOf:
+          - $ref: '#/components/schemas/ReportJobDraft'
+          - type: 'null'
+        reportId:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        message:
+          anyOf:
+          - type: string
+          - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}[Tt].+([Zz]|[+-]\d{2}:\d{2})$
+        updatedAt:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}[Tt].+([Zz]|[+-]\d{2}:\d{2})$
+    ReportJobList:
+      type: object
+      required:
+      - jobs
+      properties:
+        jobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportJob'
+    LoginLinkRequest:
+      type: object
+      required:
+      - email
+      properties:
+        email:
+          type: string
+          minLength: 3
+          maxLength: 254
+      additionalProperties: false
+    LoginLinkAccepted:
+      type: object
+      required:
+      - accepted
+      - expiresInSeconds
+      properties:
+        accepted:
+          const: true
+          type: boolean
+        expiresInSeconds:
+          type: integer
+          minimum: 60
+    SessionVerifyRequest:
+      type: object
+      required:
+      - token
+      properties:
+        token:
+          type: string
+          minLength: 16
+          maxLength: 256
+      additionalProperties: false
+    EvidenceTokenStatus:
+      type: object
+      required:
+      - configured
+      - createdAt
+      - lastUsedAt
+      - emails
+      properties:
+        configured:
+          type: boolean
+        createdAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        lastUsedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          description: 脚本最近一次推送邮件的时间
+        emails:
+          type: object
+          required:
+          - parsed
+          - notOrder
+          - failed
+          properties:
+            parsed:
+              type: integer
+              minimum: 0
+              description: 解析出订单的邮件数
+            notOrder:
+              type: integer
+              minimum: 0
+            failed:
+              type: integer
+              minimum: 0
+    EvidenceTokenIssued:
+      type: object
+      required:
+      - token
+      - endpoint
+      - script
+      - createdAt
+      properties:
+        token:
+          type: string
+          minLength: 24
+        endpoint:
+          type: string
+          description: 脚本推送的地址
+        script:
+          type: string
+          description: 已填好 endpoint 和 token 的完整 Apps Script
+        createdAt:
+          type: string
+          format: date-time
+    WidgetTokenStatus:
+      type: object
+      required:
+      - configured
+      - createdAt
+      - lastUsedAt
+      properties:
+        configured:
+          type: boolean
+        createdAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        lastUsedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          description: 最近一次用令牌读取摘要的时间
+    WidgetTokenIssued:
+      type: object
+      required:
+      - token
+      - endpoint
+      - createdAt
+      properties:
+        token:
+          type: string
+          minLength: 24
+        endpoint:
+          type: string
+          description: 用令牌读取小组件摘要的地址（GET，Authorization Bearer）
+        createdAt:
+          type: string
+          format: date-time
+    PasswordLoginRequest:
+      type: object
+      required:
+      - username
+      - password
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 64
+        password:
+          type: string
+          minLength: 1
+          maxLength: 256
+      additionalProperties: false
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required: [invite, username, password]
+      properties:
+        invite:
+          type: string
+          minLength: 8
+          maxLength: 128
+        username:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{3,32}$
+        password:
+          type: string
+          minLength: 10
+          maxLength: 256
+    RegisterPending:
+      type: object
+      required: [status, message]
+      properties:
+        status:
+          type: string
+          enum: [pending]
+        message:
+          type: string
+    Me:
+      type: object
+      required: [userId, username, role, isAdmin, aiConsent, canChangePassword, bankLimit, banksUsed, pendingRequests]
+      properties:
+        userId:
+          type: string
+        username:
+          type: string
+        role:
+          type: string
+          enum: [owner, member]
+          description: owner 是本人和配置里的账号；member 是邀请注册的朋友。
+        isAdmin:
+          type: boolean
+        aiConsent:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          description: null 表示还没选（首次登录时询问）。
+        canChangePassword:
+          type: boolean
+        bankLimit:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+          description: null 表示不限。
+        banksUsed:
+          type: integer
+          minimum: 0
+        pendingRequests:
+          type: array
+          items:
+            type: string
+            enum: [join, bank]
+    MySettingsRequest:
+      type: object
+      additionalProperties: false
+      required: [aiConsent]
+      properties:
+        aiConsent:
+          type: boolean
+    ChangePasswordRequest:
+      type: object
+      additionalProperties: false
+      required: [current, new]
+      properties:
+        current:
+          type: string
+          minLength: 1
+          maxLength: 256
+        new:
+          type: string
+          minLength: 10
+          maxLength: 256
+    DeleteMeRequest:
+      type: object
+      additionalProperties: false
+      required: [confirm]
+      properties:
+        confirm:
+          type: string
+          const: 删除我的账本
+    MoreRequest:
+      type: object
+      additionalProperties: false
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [bank]
+        note:
+          type: string
+          maxLength: 300
+    MyExport:
+      type: object
+      required: [exportedAt, user]
+      properties:
+        exportedAt:
+          type: string
+          format: date-time
+        user:
+          $ref: '#/components/schemas/Me'
+      additionalProperties: true
+    InviteCreated:
+      type: object
+      required: [id, url, expiresAt]
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    InviteList:
+      type: object
+      required: [invites]
+      properties:
+        invites:
+          type: array
+          items:
+            type: object
+            required: [id, createdAt, expiresAt, status, usedBy]
+            properties:
+              id:
+                type: string
+              createdAt:
+                type: string
+                format: date-time
+              expiresAt:
+                type: string
+                format: date-time
+              status:
+                type: string
+                enum: [open, used, expired, revoked]
+              usedBy:
+                anyOf:
+                - type: string
+                - type: 'null'
+    AdminUsers:
+      type: object
+      required: [users, activeMembers, maxMembers, bankLimitPerMember]
+      properties:
+        activeMembers:
+          type: integer
+        maxMembers:
+          type: integer
+        bankLimitPerMember:
+          type: integer
+        banksTotal:
+          type: integer
+          description: 所有人加起来已连的银行数。
+        bankBudget:
+          type: integer
+          description: 银行连接总名额（PLAID_ITEM_BUDGET，默认 20）。
+        users:
+          type: array
+          items:
+            type: object
+            required: [userId, username, role, createdAt, disabled, banks, bankLimit, aiConsent, aiUsageToday, aiUsage30d, lastLoginAt]
+            properties:
+              userId:
+                type: string
+              username:
+                type: string
+              role:
+                type: string
+                enum: [owner, member]
+              createdAt:
+                anyOf:
+                - type: string
+                  format: date-time
+                - type: 'null'
+              disabled:
+                type: boolean
+              banks:
+                type: integer
+              bankLimit:
+                anyOf:
+                - type: integer
+                - type: 'null'
+              aiConsent:
+                anyOf:
+                - type: boolean
+                - type: 'null'
+              aiUsageToday:
+                type: integer
+              aiUsage30d:
+                type: integer
+              lastLoginAt:
+                anyOf:
+                - type: string
+                  format: date-time
+                - type: 'null'
+              aiTodayPercent:
+                type: integer
+                minimum: 0
+                maximum: 100
+                description: 今天各项 AI 用量占当日上限的最高比例。
+              aiMonthPercent:
+                type: integer
+                minimum: 0
+                maximum: 100
+                description: 近 30 天 AI 总用量占 30 天总额度的比例。
+              aiToday:
+                type: object
+                description: 今天各项的已用和上限。
+                properties:
+                  classify:
+                    $ref: '#/components/schemas/AiKindUsage'
+                  receipt:
+                    $ref: '#/components/schemas/AiKindUsage'
+                  report:
+                    $ref: '#/components/schemas/AiKindUsage'
+                  chat:
+                    $ref: '#/components/schemas/AiKindUsage'
+    BankLimitRequest:
+      type: object
+      additionalProperties: false
+      required: [limit]
+      properties:
+        limit:
+          type: integer
+          minimum: 0
+          maximum: 20
+    ResetLink:
+      type: object
+      required: [url, expiresAt]
+      properties:
+        url:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    ResetPasswordRequest:
+      type: object
+      additionalProperties: false
+      required: [code, password]
+      properties:
+        code:
+          type: string
+          minLength: 8
+          maxLength: 128
+        password:
+          type: string
+          minLength: 10
+          maxLength: 256
+    AiKindUsage:
+      type: object
+      required: [used, limit]
+      properties:
+        used:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 0
+    AccessRequest:
+      type: object
+      required: [id, kind, username, userId, note, status, createdAt, decidedAt]
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum: [join, bank]
+          description: join 是注册时名额已满；bank 是朋友想多连一家银行。
+        username:
+          type: string
+          description: 申请人的用户名。
+        userId:
+          anyOf:
+          - type: string
+          - type: 'null'
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        createdAt:
+          type: string
+          format: date-time
+        decidedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+    AccessRequestList:
+      type: object
+      required: [requests]
+      properties:
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccessRequest'
+    SessionInfo:
+      type: object
+      required:
+      - email
+      - expiresAt
+      properties:
+        email:
+          type: string
+          description: 邮箱登录时为邮箱；用户名密码登录且账号没有邮箱时为用户名。仅用于显示。
+        expiresAt:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}[Tt].+([Zz]|[+-]\d{2}:\d{2})$
+    LinkTokenRequest:
+      type: object
+      properties:
+        connectionId:
+          type: string
+          minLength: 1
+          description: 给出时为该连接的重新授权（update mode）；省略时为新建连接。
+      additionalProperties: false
+    LinkToken:
+      type: object
+      required:
+      - linkToken
+      - expiration
+      - mode
+      - connectionId
+      - environment
+      properties:
+        linkToken:
+          type: string
+          minLength: 1
+          description: 短期、仅用于打开 Plaid Link；不是银行 access token。
+        expiration:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}[Tt].+([Zz]|[+-]\d{2}:\d{2})$
+        mode:
+          type: string
+          enum:
+          - create
+          - update
+        connectionId:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        environment:
+          type: string
+          enum:
+          - sandbox
+          - production
+          description: 前端须在 sandbox 时明显标注“测试环境”。
+    LinkCompletion:
+      oneOf:
+      - type: object
+        required:
+        - publicToken
+        properties:
+          publicToken:
+            type: string
+            minLength: 1
+            maxLength: 512
+            description: Link onSuccess 给出的一次性 public token。
+        additionalProperties: false
+      - type: object
+        required:
+        - connectionId
+        properties:
+          connectionId:
+            type: string
+            minLength: 1
+        additionalProperties: false
+    LinkResult:
+      type: object
+      required:
+      - connection
+      - job
+      properties:
+        connection:
+          type: object
+          required:
+          - id
+          - institution
+          - status
+          properties:
+            id:
+              type: string
+              minLength: 1
+            institution:
+              type: string
+            status:
+              type: string
+              enum:
+              - ready
+              - partial
+              - syncing
+              - stale
+              - reauth_required
+              - failed
+              - unavailable
+        job:
+          $ref: '#/components/schemas/SyncJob'
+    SyncRequest:
+      type: object
+      required:
+      - connectionId
+      properties:
+        connectionId:
+          type: string
+          minLength: 1
+        mode:
+          type: string
+          enum:
+          - refresh
+          - pull
+          default: refresh
+          description: 可选。refresh（默认）请银行立即更新，需 canRequestUpdate，按次计费并有每日上限；pull 只取数据源已有的最新数据，不请银行更新，所有连接可用（固定快照返回 no_changes）。
+      additionalProperties: false
+    SyncJob:
+      type: object
+      required:
+      - id
+      - connectionId
+      - status
+      - previousVersion
+      - resultVersion
+      - message
+      properties:
+        id:
+          type: string
+          minLength: 1
+        connectionId:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - updated
+          - no_changes
+          - failed
+        previousVersion:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        resultVersion:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        message:
+          anyOf:
+          - type: string
+          - type: 'null'
+    Evidence:
+      type: object
+      required:
+      - label
+      - valueCents
+      - field
+      - period
+      properties:
+        label:
+          type: string
+        valueCents:
+          anyOf:
+          - type: integer
+            description: 美元整数美分，保留符号。
+          - type: 'null'
+        field:
+          type: string
+          minLength: 1
+        period:
+          $ref: '#/components/schemas/Period'
+    Ask:
+      type: object
+      required:
+      - question
+      - version
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        version:
+          type: string
+          minLength: 1
+        reportId:
+          type: string
+          minLength: 1
+    Answer:
+      type: object
+      required:
+      - id
+      - origin
+      - version
+      - period
+      - question
+      - answer
+      - evidence
+      properties:
+        id:
+          type: string
+          minLength: 1
+        origin:
+          type: string
+          enum:
+          - app
+          - chatgpt
+        version:
+          type: string
+          minLength: 1
+        period:
+          $ref: '#/components/schemas/Period'
+        question:
+          type: string
+        answer:
+          type: string
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+    SaveAnswer:
+      oneOf:
+      - type: object
+        required:
+        - answerId
+        properties:
+          answerId:
+            type: string
+            minLength: 1
+      - type: object
+        required:
+        - origin
+        - version
+        - period
+        - question
+        - answer
+        - evidence
+        properties:
+          origin:
+            const: chatgpt
+            type: string
+          version:
+            type: string
+            minLength: 1
+          period:
+            $ref: '#/components/schemas/Period'
+          question:
+            type: string
+            minLength: 1
+            maxLength: 2000
+          answer:
+            type: string
+            minLength: 1
+            maxLength: 20000
+          evidence:
+            type: array
+            items:
+              $ref: '#/components/schemas/Evidence'
+      description: App 引用已生成回答。经写权限授权的 MCP 调用可保存用户选定的 ChatGPT 答案。
+    AnalysisList:
+      type: object
+      required:
+      - analyses
+      properties:
+        analyses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Answer'
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: string
+          enum:
+          - BAD_REQUEST
+          - UNAUTHENTICATED
+          - FORBIDDEN
+          - NOT_FOUND
+          - VERSION_EXPIRED
+          - UNSUPPORTED
+          - IDEMPOTENCY_CONFLICT
+          - RATE_LIMITED
+          - SOURCE_UNAVAILABLE
+          - AI_UNAVAILABLE
+          - INVALID_STATE
+        message:
+          type: string

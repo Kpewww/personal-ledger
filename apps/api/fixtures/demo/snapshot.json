@@ -1,0 +1,431 @@
+{
+ "$comment": "全部为合成数据。金额为整数美分；交易 amountCents 为正表示流出（Plaid 方向）。信用卡 sourceBalanceCents 为正表示欠款。",
+ "version": "demo-2026-03-06-v1",
+ "sourceMode": "demo",
+ "rulesVersion": "1.0.0",
+ "cutoff": "2026-03-06",
+ "includesPartialToday": false,
+ "canAskGpt": true,
+ "connections": [
+  {
+   "id": "demo-a",
+   "institution": "示例银行 A",
+   "status": "ready",
+   "coverage": {
+    "from": "2026-01-01",
+    "through": "2026-03-06"
+   },
+   "transactionSourceUpdatedAt": "2026-03-07T14:00:00Z",
+   "appLastSuccessfulReadAt": "2026-03-07T14:15:00Z",
+   "canRequestUpdate": true,
+   "accounts": [
+    {
+     "id": "chk-a",
+     "label": "示例支票账户",
+     "kind": "cash",
+     "sourceBalanceCents": 100000,
+     "balanceAsOf": null
+    },
+    {
+     "id": "card-a",
+     "label": "示例信用卡甲",
+     "kind": "credit_card",
+     "sourceBalanceCents": 12000,
+     "balanceConvention": "owed_positive",
+     "balanceAsOf": null
+    }
+   ]
+  },
+  {
+   "id": "demo-b",
+   "institution": "示例银行 B",
+   "status": "ready",
+   "coverage": {
+    "from": "2026-01-01",
+    "through": "2026-03-06"
+   },
+   "transactionSourceUpdatedAt": "2026-03-06",
+   "appLastSuccessfulReadAt": "2026-03-07T15:20:00Z",
+   "canRequestUpdate": false,
+   "accounts": [
+    {
+     "id": "sav-b",
+     "label": "示例储蓄账户",
+     "kind": "cash",
+     "sourceBalanceCents": 40000,
+     "balanceAsOf": "2026-03-06"
+    },
+    {
+     "id": "card-b",
+     "label": "示例信用卡乙",
+     "kind": "credit_card",
+     "sourceBalanceCents": -2000,
+     "balanceConvention": "owed_positive",
+     "balanceAsOf": "2026-03-06"
+    }
+   ]
+  }
+ ],
+ "transactions": [
+  {
+   "id": "jan-01",
+   "accountId": "card-a",
+   "amountCents": 1100,
+   "postedOn": "2026-01-01",
+   "merchant": "Weee!",
+   "category": "groceries",
+   "channel": "card",
+   "status": "posted"
+  },
+  {
+   "id": "jan-02",
+   "accountId": "card-a",
+   "amountCents": 1300,
+   "postedOn": "2026-01-02",
+   "merchant": "示例餐厅",
+   "category": "dining",
+   "diningChannel": "restaurant",
+   "channel": "card",
+   "status": "posted"
+  },
+  {
+   "id": "jan-03",
+   "accountId": "card-b",
+   "amountCents": 600,
+   "postedOn": "2026-01-03",
+   "merchant": "示例外卖平台",
+   "category": "dining",
+   "diningChannel": "delivery",
+   "channel": "card",
+   "status": "posted"
+  },
+  {
+   "id": "jan-04",
+   "accountId": "card-a",
+   "amountCents": 800,
+   "postedOn": "2026-01-04",
+   "merchant": "Trader Joe's",
+   "category": "groceries",
+   "channel": "card",
+   "status": "posted"
+  },
+  {
+   "id": "jan-05",
+   "accountId": "card-b",
+   "amountCents": 1200,
+   "postedOn": "2026-01-05",
+   "merchant": "示例百货",
+   "category": "shopping",
+   "channel": "card",
+   "status": "posted",
+   "purchaseChannel": "in_store"
+  },
+  {
+   "id": "jan-06",
+   "accountId": "card-a",
+   "amountCents": 2700,
+   "postedOn": "2026-01-06",
+   "merchant": "Whole Foods",
+   "category": "groceries",
+   "channel": "card",
+   "status": "posted"
+  },
+  {
+   "id": "jan-07",
+   "accountId": "card-a",
+   "amountCents": 2400,
+   "postedOn": "2026-01-12",
+   "merchant": "示例月付会员",
+   "category": "subscriptions",
+   "channel": "card",
+   "status": "posted"
+  },
+  {
+   "id": "jan-08",
+   "accountId": "card-b",
+   "amountCents": 5500,
+   "postedOn": "2026-01-20",
+   "merchant": "示例年付会员",
+   "category": "subscriptions",
+   "channel": "card",
+   "status": "posted"
+  },
+  {
+   "id": "jan-09",
+   "accountId": "chk-a",
+   "amountCents": 30000,
+   "postedOn": "2026-01-25",
+   "channel": "ach",
+   "nature": "card_payment",
+   "description": "合成信用卡还款",
+   "status": "posted"
+  },
+  {
+   "id": "feb-01",
+   "accountId": "card-a",
+   "amountCents": 2000,
+   "postedOn": "2026-02-01",
+   "merchant": "Weee!",
+   "category": "groceries",
+   "channel": "card",
+   "status": "posted"
+  },
+  {
+   "id": "feb-02",
+   "accountId": "card-a",
+   "amountCents": 2200,
+   "postedOn": "2026-02-02",
+   "merchant": "示例餐厅",
+   "category": "dining",
+   "diningChannel": "restaurant",
+   "channel": "card",
+   "status": "posted"
+  },
+  {
+   "id": "feb-04",
+   "accountId": "card-b",
+   "amountCents": 900,
+   "postedOn": "2026-02-04",
+   "merchant": "Trader Joe's",
+   "category": "groceries",
+   "channel": "card",
+   "status": "posted"
+  },
+  {
+   "id": "feb-05",
+   "accountId": "card-a",
+   "amountCents": 1600,
+   "postedOn": "2026-02-05",
+   "merchant": "示例百货",
+   "category": "shopping",
+   "channel": "card",
+   "description": "合成购物（3 月 6 日部分退款）",
+   "status": "posted",
+   "purchaseChannel": "in_store"
+  },
+  {
+   "id": "feb-06a",
+   "accountId": "card-a",
+   "amountCents": 3300,
+   "postedOn": "2026-02-06",
+   "merchant": "示例餐厅",
+   "category": "dining",
+   "diningChannel": "restaurant",
+   "channel": "card",
+   "status": "posted"
+  },
+  {
+   "id": "feb-06b",
+   "accountId": "chk-a",
+   "amountCents": -1000,
+   "postedOn": "2026-02-06",
+   "channel": "zelle",
+   "counterparty": "示例室友",
+   "description": "合成 Zelle 分摊",
+   "status": "posted"
+  },
+  {
+   "id": "feb-07",
+   "accountId": "card-a",
+   "amountCents": 2400,
+   "postedOn": "2026-02-12",
+   "merchant": "示例月付会员",
+   "category": "subscriptions",
+   "channel": "card",
+   "status": "posted"
+  },
+  {
+   "id": "feb-14",
+   "accountId": "card-b",
+   "amountCents": 850,
+   "postedOn": "2026-02-14",
+   "merchant": "Mellow Mellow",
+   "category": "dining",
+   "channel": "card",
+   "status": "posted",
+   "description": "合成甜品（专门甜品商户，归餐饮的甜品茶饮细分）"
+  },
+  {
+   "id": "feb-20",
+   "accountId": "card-a",
+   "amountCents": 3000,
+   "postedOn": "2026-02-20",
+   "merchant": "Amazon",
+   "category": "shopping",
+   "channel": "card",
+   "purchaseChannel": "online",
+   "status": "posted",
+   "description": "合成 Amazon 非杂货订单"
+  },
+  {
+   "id": "feb-08",
+   "accountId": "chk-a",
+   "amountCents": -50000,
+   "postedOn": "2026-02-15",
+   "channel": "transfer",
+   "nature": "own_transfer",
+   "description": "合成本人互转",
+   "status": "posted"
+  },
+  {
+   "id": "entry-1",
+   "accountId": "card-a",
+   "amountCents": 2000,
+   "postedOn": "2026-02-28",
+   "merchant": "Weee!",
+   "category": "groceries",
+   "channel": "card",
+   "status": "posted"
+  },
+  {
+   "id": "mar-pend-1",
+   "accountId": "card-a",
+   "amountCents": 4000,
+   "status": "pending",
+   "merchant": "Weee!",
+   "category": "groceries",
+   "channel": "card",
+   "description": "合成待入账（已转入账）"
+  },
+  {
+   "id": "entry-2",
+   "accountId": "card-a",
+   "amountCents": 4000,
+   "postedOn": "2026-03-01",
+   "merchant": "Weee!",
+   "category": "groceries",
+   "channel": "card",
+   "pendingTransactionId": "mar-pend-1",
+   "status": "posted"
+  },
+  {
+   "id": "entry-3",
+   "accountId": "card-a",
+   "amountCents": 2000,
+   "postedAt": "2026-03-03T07:30:00Z",
+   "merchant": "Trader Joe's",
+   "category": "groceries",
+   "channel": "card",
+   "description": "合成：UTC 3 月 3 日 07:30 = PT 3 月 2 日",
+   "status": "posted"
+  },
+  {
+   "id": "entry-4",
+   "accountId": "card-b",
+   "amountCents": 3000,
+   "postedOn": "2026-03-02",
+   "merchant": "示例餐厅",
+   "category": "dining",
+   "diningChannel": "restaurant",
+   "channel": "card",
+   "status": "posted"
+  },
+  {
+   "id": "mar-pay",
+   "accountId": "chk-a",
+   "amountCents": 25000,
+   "postedOn": "2026-03-03",
+   "channel": "ach",
+   "nature": "card_payment",
+   "description": "合成信用卡还款",
+   "status": "posted"
+  },
+  {
+   "id": "entry-5",
+   "accountId": "card-a",
+   "amountCents": 1500,
+   "postedOn": "2026-03-04",
+   "merchant": "示例外卖平台",
+   "category": "dining",
+   "diningChannel": "delivery",
+   "channel": "card",
+   "status": "posted"
+  },
+  {
+   "id": "entry-6",
+   "accountId": "card-a",
+   "amountCents": 1000,
+   "postedOn": "2026-03-05",
+   "merchant": "Amazon",
+   "category": "groceries",
+   "tags": [
+    "grocery"
+   ],
+   "channel": "card",
+   "status": "posted"
+  },
+  {
+   "id": "entry-7",
+   "accountId": "chk-a",
+   "amountCents": -1000,
+   "postedOn": "2026-03-05",
+   "channel": "zelle",
+   "counterparty": "示例室友",
+   "description": "合成 Zelle 分摊",
+   "status": "posted"
+  },
+  {
+   "id": "entry-8",
+   "accountId": "card-a",
+   "amountCents": -500,
+   "postedOn": "2026-03-06",
+   "merchant": "示例百货",
+   "channel": "card",
+   "refundOf": "feb-05",
+   "description": "合成退款（配对 2 月 5 日购物）",
+   "status": "posted",
+   "purchaseChannel": "in_store"
+  },
+  {
+   "id": "entry-9",
+   "accountId": "card-b",
+   "amountCents": 800,
+   "status": "pending",
+   "merchant": "示例餐厅",
+   "category": "dining",
+   "diningChannel": "restaurant",
+   "channel": "card",
+   "description": "合成待入账"
+  }
+ ],
+ "subscriptions": [
+  {
+   "name": "示例月付会员",
+   "cadence": "monthly",
+   "merchant": "示例月付会员",
+   "amountCents": 2400
+  },
+  {
+   "name": "示例年付会员",
+   "cadence": "annual",
+   "merchant": "示例年付会员",
+   "amountCents": 5500
+  },
+  {
+   "name": "示例已取消服务",
+   "cadence": "monthly",
+   "merchant": "示例已取消服务",
+   "status": "cancelled",
+   "endsOn": null
+  },
+  {
+   "name": "示例家人订阅",
+   "cadence": "monthly",
+   "merchant": "示例家人订阅",
+   "owner": "partner"
+  }
+ ],
+ "reports": [
+  {
+   "id": "demo-w-20260306-r1",
+   "kind": "weekly",
+   "revision": 1,
+   "approvedAt": "2026-03-07T18:00:00Z",
+   "highlights": [
+    "近 7 日含合成的 2 月 28 日消费 $20.00。",
+    "本月收到已入账的分摊 $10.00。"
+   ],
+   "extraSections": []
+  }
+ ]
+}

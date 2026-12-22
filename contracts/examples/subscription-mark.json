@@ -1,0 +1,16 @@
+{
+  "request": {
+    "stopped": {"action": "stopped", "key": "示例月付会员"},
+    "add": {"action": "active", "name": "示例手动订阅", "cadence": "monthly", "amountCents": 2000}
+  },
+  "negative": [
+    {"name": "未知动作", "value": {"action": "pause", "key": "示例月付会员"}},
+    {"name": "多余字段", "value": {"action": "ignore", "key": "示例月付会员", "note": "x"}},
+    {"name": "金额为 0", "value": {"action": "active", "name": "示例", "amountCents": 0}}
+  ],
+  "response": {
+    "mark": {"key": "示例月付会员", "action": "stopped", "name": null, "cadence": null, "amountCents": null,
+             "markedOn": "2026-03-07"},
+    "version": "demo-2026-03-06-v1"
+  }
+}

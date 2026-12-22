@@ -1,0 +1,42 @@
+{
+  "create": {
+    "request": {
+      "publicToken": "public-sandbox-demo"
+    },
+    "response": {
+      "connection": {
+        "id": "demo-c",
+        "institution": "示例银行 C",
+        "status": "syncing"
+      },
+      "job": {
+        "id": "demo-job-1",
+        "connectionId": "demo-c",
+        "status": "queued",
+        "previousVersion": "demo-2026-03-06-v1",
+        "resultVersion": null,
+        "message": null
+      }
+    }
+  },
+  "update": {
+    "request": {
+      "connectionId": "demo-a"
+    },
+    "response": {
+      "connection": {
+        "id": "demo-a",
+        "institution": "示例银行 A",
+        "status": "syncing"
+      },
+      "job": {
+        "id": "demo-job-2",
+        "connectionId": "demo-a",
+        "status": "queued",
+        "previousVersion": "demo-2026-03-06-v1",
+        "resultVersion": null,
+        "message": null
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "status": {
+    "configured": true,
+    "createdAt": "2026-03-07T18:00:00Z",
+    "lastUsedAt": "2026-03-07T19:00:00Z",
+    "emails": {
+      "parsed": 3,
+      "notOrder": 5,
+      "failed": 0
+    }
+  },
+  "statusEmpty": {
+    "configured": false,
+    "createdAt": null,
+    "lastUsedAt": null,
+    "emails": {
+      "parsed": 0,
+      "notOrder": 0,
+      "failed": 0
+    }
+  },
+  "issued": {
+    "token": "demo-evidence-token-0123456789abcdef",
+    "endpoint": "https://api.example.test/internal/evidence/emails",
+    "script": "var API_URL = 'https://api.example.test/internal/evidence/emails';\nvar TOKEN = 'demo-evidence-token-0123456789abcdef';\n// …脚本其余部分…\n",
+    "createdAt": "2026-03-07T18:00:00Z"
+  },
+  "negative": [
+    {
+      "name": "请求体不能有字段",
+      "route": "POST /evidence/token",
+      "body": {
+        "userId": "someone-else"
+      },
+      "status": 400,
+      "code": "BAD_REQUEST"
+    },
+    {
+      "name": "未登录",
+      "route": "GET /evidence/token",
+      "status": 401,
+      "code": "UNAUTHENTICATED",
+      "scenario": "signed-out"
+    }
+  ]
+}

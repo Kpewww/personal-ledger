@@ -1,0 +1,1812 @@
+{
+  "version": "demo-2026-03-06-v1",
+  "rulesVersion": "1.0.0",
+  "sourceMode": "demo",
+  "timezone": "America/Los_Angeles",
+  "currency": "USD",
+  "cutoff": "2026-03-06",
+  "includesPartialToday": false,
+  "week": {
+    "period": {
+      "from": "2026-02-28",
+      "through": "2026-03-06"
+    },
+    "categoryNetCents": 13000,
+    "zelleSplitCents": 1000,
+    "personalNetCents": 12000,
+    "coverage": "complete"
+  },
+  "month": {
+    "period": {
+      "from": "2026-03-01",
+      "through": "2026-03-06"
+    },
+    "categoryNetCents": 11000,
+    "zelleSplitCents": 1000,
+    "personalNetCents": 10000,
+    "coverage": "complete"
+  },
+  "year": {
+    "period": {
+      "from": "2026-01-01",
+      "through": "2026-03-06"
+    },
+    "categoryNetCents": 44850,
+    "zelleSplitCents": 2000,
+    "personalNetCents": 42850,
+    "coverage": "complete"
+  },
+  "recentDays": [
+    {
+      "date": "2025-12-07",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-08",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-09",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-10",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-11",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-12",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-13",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-14",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-15",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-16",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-17",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-18",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-19",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-20",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-21",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-22",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-23",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-24",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-25",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-26",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-27",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-28",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-29",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-30",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2025-12-31",
+      "personalNetCents": null,
+      "coverage": "unavailable"
+    },
+    {
+      "date": "2026-01-01",
+      "personalNetCents": 1100,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-02",
+      "personalNetCents": 1300,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-03",
+      "personalNetCents": 600,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-04",
+      "personalNetCents": 800,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-05",
+      "personalNetCents": 1200,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-06",
+      "personalNetCents": 2700,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-07",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-08",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-09",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-10",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-11",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-12",
+      "personalNetCents": 2400,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-13",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-14",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-15",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-16",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-17",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-18",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-19",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-20",
+      "personalNetCents": 5500,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-21",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-22",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-23",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-24",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-25",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-26",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-27",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-28",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-29",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-30",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-01-31",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-01",
+      "personalNetCents": 2000,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-02",
+      "personalNetCents": 2200,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-03",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-04",
+      "personalNetCents": 900,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-05",
+      "personalNetCents": 1600,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-06",
+      "personalNetCents": 2300,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-07",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-08",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-09",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-10",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-11",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-12",
+      "personalNetCents": 2400,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-13",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-14",
+      "personalNetCents": 850,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-15",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-16",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-17",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-18",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-19",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-20",
+      "personalNetCents": 3000,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-21",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-22",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-23",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-24",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-25",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-26",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-27",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-02-28",
+      "personalNetCents": 2000,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-03-01",
+      "personalNetCents": 4000,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-03-02",
+      "personalNetCents": 5000,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-03-03",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-03-04",
+      "personalNetCents": 1500,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-03-05",
+      "personalNetCents": 0,
+      "coverage": "complete"
+    },
+    {
+      "date": "2026-03-06",
+      "personalNetCents": -500,
+      "coverage": "complete"
+    }
+  ],
+  "outstandingCreditCardCents": 12000,
+  "creditOverpaymentCents": 2000,
+  "assetsCents": 142000,
+  "liabilitiesCents": 12000,
+  "netWorthCents": 129200,
+  "pendingCardChargesCents": 800,
+  "comparableNetWorthChangeCents": null,
+  "balanceCoverage": "complete",
+  "connections": [
+    {
+      "id": "demo-a",
+      "institution": "示例银行 A",
+      "status": "ready",
+      "coverage": {
+        "from": "2026-01-01",
+        "through": "2026-03-06"
+      },
+      "transactionSourceUpdatedAt": "2026-03-07T14:00:00Z",
+      "appLastSuccessfulReadAt": "2026-03-07T14:15:00Z",
+      "canRequestUpdate": true,
+      "accounts": [
+        {
+          "label": "示例支票账户",
+          "kind": "cash",
+          "positionCents": 100000,
+          "balanceAsOf": null
+        },
+        {
+          "label": "示例信用卡甲",
+          "kind": "credit_card",
+          "positionCents": -12000,
+          "balanceAsOf": null
+        }
+      ]
+    },
+    {
+      "id": "demo-b",
+      "institution": "示例银行 B",
+      "status": "ready",
+      "coverage": {
+        "from": "2026-01-01",
+        "through": "2026-03-06"
+      },
+      "transactionSourceUpdatedAt": "2026-03-06",
+      "appLastSuccessfulReadAt": "2026-03-07T15:20:00Z",
+      "canRequestUpdate": false,
+      "accounts": [
+        {
+          "label": "示例储蓄账户",
+          "kind": "cash",
+          "positionCents": 40000,
+          "balanceAsOf": "2026-03-06"
+        },
+        {
+          "label": "示例信用卡乙",
+          "kind": "credit_card",
+          "positionCents": 2000,
+          "balanceAsOf": "2026-03-06"
+        }
+      ]
+    }
+  ],
+  "spending": {
+    "categories": [
+      {
+        "id": "groceries",
+        "label": "杂货",
+        "netCents": 7000,
+        "breakdown": [
+          {
+            "label": "Weee!",
+            "netCents": 4000
+          },
+          {
+            "label": "Trader Joe’s",
+            "netCents": 2000
+          },
+          {
+            "label": "有杂货标识的 Amazon",
+            "netCents": 1000
+          }
+        ]
+      },
+      {
+        "id": "dining",
+        "label": "餐饮",
+        "netCents": 4500,
+        "breakdown": [
+          {
+            "label": "餐厅",
+            "netCents": 3000
+          },
+          {
+            "label": "外卖",
+            "netCents": 1500
+          }
+        ]
+      },
+      {
+        "id": "shopping",
+        "label": "购物",
+        "netCents": -500,
+        "breakdown": [
+          {
+            "label": "线下购物",
+            "netCents": -500
+          }
+        ]
+      }
+    ],
+    "pieDenominatorCents": 11500,
+    "negativeCategoryNetCents": -500,
+    "currentSeriesId": "mar",
+    "defaultOptionId": "previous",
+    "series": [
+      {
+        "id": "mar",
+        "label": "2026 年 3 月",
+        "sourceMonths": [
+          "2026-03"
+        ],
+        "points": [
+          {
+            "day": 1,
+            "date": "2026-03-01",
+            "cumulativeCents": 4000,
+            "sampleCount": 1
+          },
+          {
+            "day": 2,
+            "date": "2026-03-02",
+            "cumulativeCents": 9000,
+            "sampleCount": 1
+          },
+          {
+            "day": 3,
+            "date": "2026-03-03",
+            "cumulativeCents": 9000,
+            "sampleCount": 1
+          },
+          {
+            "day": 4,
+            "date": "2026-03-04",
+            "cumulativeCents": 10500,
+            "sampleCount": 1
+          },
+          {
+            "day": 5,
+            "date": "2026-03-05",
+            "cumulativeCents": 10500,
+            "sampleCount": 1
+          },
+          {
+            "day": 6,
+            "date": "2026-03-06",
+            "cumulativeCents": 10000,
+            "sampleCount": 1
+          }
+        ]
+      },
+      {
+        "id": "feb",
+        "label": "2026 年 2 月",
+        "sourceMonths": [
+          "2026-02"
+        ],
+        "points": [
+          {
+            "day": 1,
+            "date": "2026-02-01",
+            "cumulativeCents": 2000,
+            "sampleCount": 1
+          },
+          {
+            "day": 2,
+            "date": "2026-02-02",
+            "cumulativeCents": 4200,
+            "sampleCount": 1
+          },
+          {
+            "day": 3,
+            "date": "2026-02-03",
+            "cumulativeCents": 4200,
+            "sampleCount": 1
+          },
+          {
+            "day": 4,
+            "date": "2026-02-04",
+            "cumulativeCents": 5100,
+            "sampleCount": 1
+          },
+          {
+            "day": 5,
+            "date": "2026-02-05",
+            "cumulativeCents": 6700,
+            "sampleCount": 1
+          },
+          {
+            "day": 6,
+            "date": "2026-02-06",
+            "cumulativeCents": 9000,
+            "sampleCount": 1
+          }
+        ]
+      },
+      {
+        "id": "jan",
+        "label": "2026 年 1 月",
+        "sourceMonths": [
+          "2026-01"
+        ],
+        "points": [
+          {
+            "day": 1,
+            "date": "2026-01-01",
+            "cumulativeCents": 1100,
+            "sampleCount": 1
+          },
+          {
+            "day": 2,
+            "date": "2026-01-02",
+            "cumulativeCents": 2400,
+            "sampleCount": 1
+          },
+          {
+            "day": 3,
+            "date": "2026-01-03",
+            "cumulativeCents": 3000,
+            "sampleCount": 1
+          },
+          {
+            "day": 4,
+            "date": "2026-01-04",
+            "cumulativeCents": 3800,
+            "sampleCount": 1
+          },
+          {
+            "day": 5,
+            "date": "2026-01-05",
+            "cumulativeCents": 5000,
+            "sampleCount": 1
+          },
+          {
+            "day": 6,
+            "date": "2026-01-06",
+            "cumulativeCents": 7700,
+            "sampleCount": 1
+          }
+        ]
+      },
+      {
+        "id": "avg",
+        "label": "历史同期平均",
+        "sourceMonths": [
+          "2026-01",
+          "2026-02"
+        ],
+        "points": [
+          {
+            "day": 1,
+            "date": null,
+            "cumulativeCents": 1550,
+            "sampleCount": 2
+          },
+          {
+            "day": 2,
+            "date": null,
+            "cumulativeCents": 3300,
+            "sampleCount": 2
+          },
+          {
+            "day": 3,
+            "date": null,
+            "cumulativeCents": 3600,
+            "sampleCount": 2
+          },
+          {
+            "day": 4,
+            "date": null,
+            "cumulativeCents": 4450,
+            "sampleCount": 2
+          },
+          {
+            "day": 5,
+            "date": null,
+            "cumulativeCents": 5850,
+            "sampleCount": 2
+          },
+          {
+            "day": 6,
+            "date": null,
+            "cumulativeCents": 8350,
+            "sampleCount": 2
+          }
+        ]
+      },
+      {
+        "id": "full-2026-01",
+        "label": "2026 年 1 月（整月）",
+        "sourceMonths": [
+          "2026-01"
+        ],
+        "points": [
+          {
+            "day": 1,
+            "date": "2026-01-01",
+            "cumulativeCents": 1100,
+            "sampleCount": 1
+          },
+          {
+            "day": 2,
+            "date": "2026-01-02",
+            "cumulativeCents": 2400,
+            "sampleCount": 1
+          },
+          {
+            "day": 3,
+            "date": "2026-01-03",
+            "cumulativeCents": 3000,
+            "sampleCount": 1
+          },
+          {
+            "day": 4,
+            "date": "2026-01-04",
+            "cumulativeCents": 3800,
+            "sampleCount": 1
+          },
+          {
+            "day": 5,
+            "date": "2026-01-05",
+            "cumulativeCents": 5000,
+            "sampleCount": 1
+          },
+          {
+            "day": 6,
+            "date": "2026-01-06",
+            "cumulativeCents": 7700,
+            "sampleCount": 1
+          },
+          {
+            "day": 7,
+            "date": "2026-01-07",
+            "cumulativeCents": 7700,
+            "sampleCount": 1
+          },
+          {
+            "day": 8,
+            "date": "2026-01-08",
+            "cumulativeCents": 7700,
+            "sampleCount": 1
+          },
+          {
+            "day": 9,
+            "date": "2026-01-09",
+            "cumulativeCents": 7700,
+            "sampleCount": 1
+          },
+          {
+            "day": 10,
+            "date": "2026-01-10",
+            "cumulativeCents": 7700,
+            "sampleCount": 1
+          },
+          {
+            "day": 11,
+            "date": "2026-01-11",
+            "cumulativeCents": 7700,
+            "sampleCount": 1
+          },
+          {
+            "day": 12,
+            "date": "2026-01-12",
+            "cumulativeCents": 10100,
+            "sampleCount": 1
+          },
+          {
+            "day": 13,
+            "date": "2026-01-13",
+            "cumulativeCents": 10100,
+            "sampleCount": 1
+          },
+          {
+            "day": 14,
+            "date": "2026-01-14",
+            "cumulativeCents": 10100,
+            "sampleCount": 1
+          },
+          {
+            "day": 15,
+            "date": "2026-01-15",
+            "cumulativeCents": 10100,
+            "sampleCount": 1
+          },
+          {
+            "day": 16,
+            "date": "2026-01-16",
+            "cumulativeCents": 10100,
+            "sampleCount": 1
+          },
+          {
+            "day": 17,
+            "date": "2026-01-17",
+            "cumulativeCents": 10100,
+            "sampleCount": 1
+          },
+          {
+            "day": 18,
+            "date": "2026-01-18",
+            "cumulativeCents": 10100,
+            "sampleCount": 1
+          },
+          {
+            "day": 19,
+            "date": "2026-01-19",
+            "cumulativeCents": 10100,
+            "sampleCount": 1
+          },
+          {
+            "day": 20,
+            "date": "2026-01-20",
+            "cumulativeCents": 15600,
+            "sampleCount": 1
+          },
+          {
+            "day": 21,
+            "date": "2026-01-21",
+            "cumulativeCents": 15600,
+            "sampleCount": 1
+          },
+          {
+            "day": 22,
+            "date": "2026-01-22",
+            "cumulativeCents": 15600,
+            "sampleCount": 1
+          },
+          {
+            "day": 23,
+            "date": "2026-01-23",
+            "cumulativeCents": 15600,
+            "sampleCount": 1
+          },
+          {
+            "day": 24,
+            "date": "2026-01-24",
+            "cumulativeCents": 15600,
+            "sampleCount": 1
+          },
+          {
+            "day": 25,
+            "date": "2026-01-25",
+            "cumulativeCents": 15600,
+            "sampleCount": 1
+          },
+          {
+            "day": 26,
+            "date": "2026-01-26",
+            "cumulativeCents": 15600,
+            "sampleCount": 1
+          },
+          {
+            "day": 27,
+            "date": "2026-01-27",
+            "cumulativeCents": 15600,
+            "sampleCount": 1
+          },
+          {
+            "day": 28,
+            "date": "2026-01-28",
+            "cumulativeCents": 15600,
+            "sampleCount": 1
+          },
+          {
+            "day": 29,
+            "date": "2026-01-29",
+            "cumulativeCents": 15600,
+            "sampleCount": 1
+          },
+          {
+            "day": 30,
+            "date": "2026-01-30",
+            "cumulativeCents": 15600,
+            "sampleCount": 1
+          },
+          {
+            "day": 31,
+            "date": "2026-01-31",
+            "cumulativeCents": 15600,
+            "sampleCount": 1
+          }
+        ]
+      },
+      {
+        "id": "full-2026-02",
+        "label": "2026 年 2 月（整月）",
+        "sourceMonths": [
+          "2026-02"
+        ],
+        "points": [
+          {
+            "day": 1,
+            "date": "2026-02-01",
+            "cumulativeCents": 2000,
+            "sampleCount": 1
+          },
+          {
+            "day": 2,
+            "date": "2026-02-02",
+            "cumulativeCents": 4200,
+            "sampleCount": 1
+          },
+          {
+            "day": 3,
+            "date": "2026-02-03",
+            "cumulativeCents": 4200,
+            "sampleCount": 1
+          },
+          {
+            "day": 4,
+            "date": "2026-02-04",
+            "cumulativeCents": 5100,
+            "sampleCount": 1
+          },
+          {
+            "day": 5,
+            "date": "2026-02-05",
+            "cumulativeCents": 6700,
+            "sampleCount": 1
+          },
+          {
+            "day": 6,
+            "date": "2026-02-06",
+            "cumulativeCents": 9000,
+            "sampleCount": 1
+          },
+          {
+            "day": 7,
+            "date": "2026-02-07",
+            "cumulativeCents": 9000,
+            "sampleCount": 1
+          },
+          {
+            "day": 8,
+            "date": "2026-02-08",
+            "cumulativeCents": 9000,
+            "sampleCount": 1
+          },
+          {
+            "day": 9,
+            "date": "2026-02-09",
+            "cumulativeCents": 9000,
+            "sampleCount": 1
+          },
+          {
+            "day": 10,
+            "date": "2026-02-10",
+            "cumulativeCents": 9000,
+            "sampleCount": 1
+          },
+          {
+            "day": 11,
+            "date": "2026-02-11",
+            "cumulativeCents": 9000,
+            "sampleCount": 1
+          },
+          {
+            "day": 12,
+            "date": "2026-02-12",
+            "cumulativeCents": 11400,
+            "sampleCount": 1
+          },
+          {
+            "day": 13,
+            "date": "2026-02-13",
+            "cumulativeCents": 11400,
+            "sampleCount": 1
+          },
+          {
+            "day": 14,
+            "date": "2026-02-14",
+            "cumulativeCents": 12250,
+            "sampleCount": 1
+          },
+          {
+            "day": 15,
+            "date": "2026-02-15",
+            "cumulativeCents": 12250,
+            "sampleCount": 1
+          },
+          {
+            "day": 16,
+            "date": "2026-02-16",
+            "cumulativeCents": 12250,
+            "sampleCount": 1
+          },
+          {
+            "day": 17,
+            "date": "2026-02-17",
+            "cumulativeCents": 12250,
+            "sampleCount": 1
+          },
+          {
+            "day": 18,
+            "date": "2026-02-18",
+            "cumulativeCents": 12250,
+            "sampleCount": 1
+          },
+          {
+            "day": 19,
+            "date": "2026-02-19",
+            "cumulativeCents": 12250,
+            "sampleCount": 1
+          },
+          {
+            "day": 20,
+            "date": "2026-02-20",
+            "cumulativeCents": 15250,
+            "sampleCount": 1
+          },
+          {
+            "day": 21,
+            "date": "2026-02-21",
+            "cumulativeCents": 15250,
+            "sampleCount": 1
+          },
+          {
+            "day": 22,
+            "date": "2026-02-22",
+            "cumulativeCents": 15250,
+            "sampleCount": 1
+          },
+          {
+            "day": 23,
+            "date": "2026-02-23",
+            "cumulativeCents": 15250,
+            "sampleCount": 1
+          },
+          {
+            "day": 24,
+            "date": "2026-02-24",
+            "cumulativeCents": 15250,
+            "sampleCount": 1
+          },
+          {
+            "day": 25,
+            "date": "2026-02-25",
+            "cumulativeCents": 15250,
+            "sampleCount": 1
+          },
+          {
+            "day": 26,
+            "date": "2026-02-26",
+            "cumulativeCents": 15250,
+            "sampleCount": 1
+          },
+          {
+            "day": 27,
+            "date": "2026-02-27",
+            "cumulativeCents": 15250,
+            "sampleCount": 1
+          },
+          {
+            "day": 28,
+            "date": "2026-02-28",
+            "cumulativeCents": 17250,
+            "sampleCount": 1
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "previous",
+        "label": "上月同期",
+        "seriesId": "feb",
+        "commonDays": 6,
+        "unavailableReason": null
+      },
+      {
+        "id": "january",
+        "label": "1 月同期",
+        "seriesId": "jan",
+        "commonDays": 6,
+        "unavailableReason": null
+      },
+      {
+        "id": "historical_mean",
+        "label": "历史同期平均",
+        "seriesId": "avg",
+        "commonDays": 6,
+        "unavailableReason": null
+      },
+      {
+        "id": "2026-01",
+        "label": "2026 年 1 月",
+        "seriesId": "jan",
+        "commonDays": 6,
+        "unavailableReason": null
+      },
+      {
+        "id": "2026-02",
+        "label": "2026 年 2 月",
+        "seriesId": "feb",
+        "commonDays": 6,
+        "unavailableReason": null
+      },
+      {
+        "id": "2026-03",
+        "label": "2026 年 3 月",
+        "seriesId": null,
+        "commonDays": 0,
+        "unavailableReason": "报告当月"
+      },
+      {
+        "id": "2026-04",
+        "label": "2026 年 4 月",
+        "seriesId": null,
+        "commonDays": 0,
+        "unavailableReason": "报告时尚未到该月"
+      },
+      {
+        "id": "2026-05",
+        "label": "2026 年 5 月",
+        "seriesId": null,
+        "commonDays": 0,
+        "unavailableReason": "报告时尚未到该月"
+      },
+      {
+        "id": "2026-06",
+        "label": "2026 年 6 月",
+        "seriesId": null,
+        "commonDays": 0,
+        "unavailableReason": "报告时尚未到该月"
+      },
+      {
+        "id": "2026-07",
+        "label": "2026 年 7 月",
+        "seriesId": null,
+        "commonDays": 0,
+        "unavailableReason": "报告时尚未到该月"
+      },
+      {
+        "id": "2026-08",
+        "label": "2026 年 8 月",
+        "seriesId": null,
+        "commonDays": 0,
+        "unavailableReason": "报告时尚未到该月"
+      },
+      {
+        "id": "2026-09",
+        "label": "2026 年 9 月",
+        "seriesId": null,
+        "commonDays": 0,
+        "unavailableReason": "报告时尚未到该月"
+      },
+      {
+        "id": "2026-10",
+        "label": "2026 年 10 月",
+        "seriesId": null,
+        "commonDays": 0,
+        "unavailableReason": "报告时尚未到该月"
+      },
+      {
+        "id": "2026-11",
+        "label": "2026 年 11 月",
+        "seriesId": null,
+        "commonDays": 0,
+        "unavailableReason": "报告时尚未到该月"
+      },
+      {
+        "id": "2026-12",
+        "label": "2026 年 12 月",
+        "seriesId": null,
+        "commonDays": 0,
+        "unavailableReason": "报告时尚未到该月"
+      }
+    ],
+    "monthSeries": [
+      {
+        "month": "2026-01",
+        "seriesId": "full-2026-01",
+        "coverage": "complete",
+        "isReportMonth": false
+      },
+      {
+        "month": "2026-02",
+        "seriesId": "full-2026-02",
+        "coverage": "complete",
+        "isReportMonth": false
+      },
+      {
+        "month": "2026-03",
+        "seriesId": "mar",
+        "coverage": "complete",
+        "isReportMonth": true
+      }
+    ],
+    "dayItems": [
+      {
+        "date": "2026-03-01",
+        "items": [
+          {
+            "merchant": "Weee!",
+            "categoryId": "groceries",
+            "amountCents": 4000,
+            "reason": "已入账日常支出"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-02",
+        "items": [
+          {
+            "merchant": "示例餐厅",
+            "categoryId": "dining",
+            "amountCents": 3000,
+            "reason": "已入账日常支出"
+          },
+          {
+            "merchant": "Trader Joe's",
+            "categoryId": "groceries",
+            "amountCents": 2000,
+            "reason": "已入账日常支出"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-04",
+        "items": [
+          {
+            "merchant": "示例外卖平台",
+            "categoryId": "dining",
+            "amountCents": 1500,
+            "reason": "已入账日常支出"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-05",
+        "items": [
+          {
+            "merchant": "Amazon",
+            "categoryId": "groceries",
+            "amountCents": 1000,
+            "reason": "已入账日常支出"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-06",
+        "items": [
+          {
+            "merchant": "示例百货",
+            "categoryId": "shopping",
+            "amountCents": -500,
+            "reason": "配对原支出 feb-05，按原类别在退款入账日冲减"
+          }
+        ]
+      }
+    ],
+    "monthCategories": [
+      {
+        "month": "2026-01",
+        "period": {
+          "from": "2026-01-01",
+          "through": "2026-01-31"
+        },
+        "coverage": "complete",
+        "categories": [
+          {
+            "id": "subscriptions",
+            "label": "订阅",
+            "netCents": 7900,
+            "breakdown": []
+          },
+          {
+            "id": "groceries",
+            "label": "杂货",
+            "netCents": 4600,
+            "breakdown": [
+              {
+                "label": "Whole Foods",
+                "netCents": 2700
+              },
+              {
+                "label": "Weee!",
+                "netCents": 1100
+              },
+              {
+                "label": "Trader Joe’s",
+                "netCents": 800
+              }
+            ]
+          },
+          {
+            "id": "dining",
+            "label": "餐饮",
+            "netCents": 1900,
+            "breakdown": [
+              {
+                "label": "餐厅",
+                "netCents": 1300
+              },
+              {
+                "label": "外卖",
+                "netCents": 600
+              }
+            ]
+          },
+          {
+            "id": "shopping",
+            "label": "购物",
+            "netCents": 1200,
+            "breakdown": [
+              {
+                "label": "线下购物",
+                "netCents": 1200
+              }
+            ]
+          }
+        ],
+        "pieDenominatorCents": 15600,
+        "negativeCategoryNetCents": 0,
+        "dayItems": [
+          {
+            "date": "2026-01-01",
+            "items": [
+              {
+                "merchant": "Weee!",
+                "categoryId": "groceries",
+                "amountCents": 1100,
+                "reason": "已入账日常支出"
+              }
+            ]
+          },
+          {
+            "date": "2026-01-02",
+            "items": [
+              {
+                "merchant": "示例餐厅",
+                "categoryId": "dining",
+                "amountCents": 1300,
+                "reason": "已入账日常支出"
+              }
+            ]
+          },
+          {
+            "date": "2026-01-03",
+            "items": [
+              {
+                "merchant": "示例外卖平台",
+                "categoryId": "dining",
+                "amountCents": 600,
+                "reason": "已入账日常支出"
+              }
+            ]
+          },
+          {
+            "date": "2026-01-04",
+            "items": [
+              {
+                "merchant": "Trader Joe's",
+                "categoryId": "groceries",
+                "amountCents": 800,
+                "reason": "已入账日常支出"
+              }
+            ]
+          },
+          {
+            "date": "2026-01-05",
+            "items": [
+              {
+                "merchant": "示例百货",
+                "categoryId": "shopping",
+                "amountCents": 1200,
+                "reason": "已入账日常支出"
+              }
+            ]
+          },
+          {
+            "date": "2026-01-06",
+            "items": [
+              {
+                "merchant": "Whole Foods",
+                "categoryId": "groceries",
+                "amountCents": 2700,
+                "reason": "已入账日常支出"
+              }
+            ]
+          },
+          {
+            "date": "2026-01-12",
+            "items": [
+              {
+                "merchant": "示例月付会员",
+                "categoryId": "subscriptions",
+                "amountCents": 2400,
+                "reason": "已入账日常支出"
+              }
+            ]
+          },
+          {
+            "date": "2026-01-20",
+            "items": [
+              {
+                "merchant": "示例年付会员",
+                "categoryId": "subscriptions",
+                "amountCents": 5500,
+                "reason": "已入账日常支出"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "month": "2026-02",
+        "period": {
+          "from": "2026-02-01",
+          "through": "2026-02-28"
+        },
+        "coverage": "complete",
+        "categories": [
+          {
+            "id": "dining",
+            "label": "餐饮",
+            "netCents": 6350,
+            "breakdown": [
+              {
+                "label": "餐厅",
+                "netCents": 5500
+              },
+              {
+                "label": "甜品茶饮",
+                "netCents": 850
+              }
+            ]
+          },
+          {
+            "id": "groceries",
+            "label": "杂货",
+            "netCents": 4900,
+            "breakdown": [
+              {
+                "label": "Weee!",
+                "netCents": 4000
+              },
+              {
+                "label": "Trader Joe’s",
+                "netCents": 900
+              }
+            ]
+          },
+          {
+            "id": "shopping",
+            "label": "购物",
+            "netCents": 4600,
+            "breakdown": [
+              {
+                "label": "Amazon 非杂货网购",
+                "netCents": 3000
+              },
+              {
+                "label": "线下购物",
+                "netCents": 1600
+              }
+            ]
+          },
+          {
+            "id": "subscriptions",
+            "label": "订阅",
+            "netCents": 2400,
+            "breakdown": []
+          }
+        ],
+        "pieDenominatorCents": 18250,
+        "negativeCategoryNetCents": 0,
+        "dayItems": [
+          {
+            "date": "2026-02-01",
+            "items": [
+              {
+                "merchant": "Weee!",
+                "categoryId": "groceries",
+                "amountCents": 2000,
+                "reason": "已入账日常支出"
+              }
+            ]
+          },
+          {
+            "date": "2026-02-02",
+            "items": [
+              {
+                "merchant": "示例餐厅",
+                "categoryId": "dining",
+                "amountCents": 2200,
+                "reason": "已入账日常支出"
+              }
+            ]
+          },
+          {
+            "date": "2026-02-04",
+            "items": [
+              {
+                "merchant": "Trader Joe's",
+                "categoryId": "groceries",
+                "amountCents": 900,
+                "reason": "已入账日常支出"
+              }
+            ]
+          },
+          {
+            "date": "2026-02-05",
+            "items": [
+              {
+                "merchant": "示例百货",
+                "categoryId": "shopping",
+                "amountCents": 1600,
+                "reason": "已入账日常支出"
+              }
+            ]
+          },
+          {
+            "date": "2026-02-06",
+            "items": [
+              {
+                "merchant": "示例餐厅",
+                "categoryId": "dining",
+                "amountCents": 3300,
+                "reason": "已入账日常支出"
+              }
+            ]
+          },
+          {
+            "date": "2026-02-12",
+            "items": [
+              {
+                "merchant": "示例月付会员",
+                "categoryId": "subscriptions",
+                "amountCents": 2400,
+                "reason": "已入账日常支出"
+              }
+            ]
+          },
+          {
+            "date": "2026-02-14",
+            "items": [
+              {
+                "merchant": "Mellow Mellow",
+                "categoryId": "dining",
+                "amountCents": 850,
+                "reason": "已入账日常支出"
+              }
+            ]
+          },
+          {
+            "date": "2026-02-20",
+            "items": [
+              {
+                "merchant": "Amazon",
+                "categoryId": "shopping",
+                "amountCents": 3000,
+                "reason": "已入账日常支出"
+              }
+            ]
+          },
+          {
+            "date": "2026-02-28",
+            "items": [
+              {
+                "merchant": "Weee!",
+                "categoryId": "groceries",
+                "amountCents": 2000,
+                "reason": "已入账日常支出"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "categoryPeriods": {
+    "week": {
+      "period": {
+        "from": "2026-02-28",
+        "through": "2026-03-06"
+      },
+      "coverage": "complete",
+      "categories": [
+        {
+          "id": "groceries",
+          "label": "杂货",
+          "netCents": 9000,
+          "breakdown": [
+            {
+              "label": "Weee!",
+              "netCents": 6000
+            },
+            {
+              "label": "Trader Joe’s",
+              "netCents": 2000
+            },
+            {
+              "label": "有杂货标识的 Amazon",
+              "netCents": 1000
+            }
+          ]
+        },
+        {
+          "id": "dining",
+          "label": "餐饮",
+          "netCents": 4500,
+          "breakdown": [
+            {
+              "label": "餐厅",
+              "netCents": 3000
+            },
+            {
+              "label": "外卖",
+              "netCents": 1500
+            }
+          ]
+        },
+        {
+          "id": "shopping",
+          "label": "购物",
+          "netCents": -500,
+          "breakdown": [
+            {
+              "label": "线下购物",
+              "netCents": -500
+            }
+          ]
+        }
+      ],
+      "pieDenominatorCents": 13500,
+      "negativeCategoryNetCents": -500
+    },
+    "year": {
+      "period": {
+        "from": "2026-01-01",
+        "through": "2026-03-06"
+      },
+      "coverage": "complete",
+      "categories": [
+        {
+          "id": "groceries",
+          "label": "杂货",
+          "netCents": 16500,
+          "breakdown": [
+            {
+              "label": "Weee!",
+              "netCents": 9100
+            },
+            {
+              "label": "Trader Joe’s",
+              "netCents": 3700
+            },
+            {
+              "label": "Whole Foods",
+              "netCents": 2700
+            },
+            {
+              "label": "有杂货标识的 Amazon",
+              "netCents": 1000
+            }
+          ]
+        },
+        {
+          "id": "dining",
+          "label": "餐饮",
+          "netCents": 12750,
+          "breakdown": [
+            {
+              "label": "餐厅",
+              "netCents": 9800
+            },
+            {
+              "label": "外卖",
+              "netCents": 2100
+            },
+            {
+              "label": "甜品茶饮",
+              "netCents": 850
+            }
+          ]
+        },
+        {
+          "id": "subscriptions",
+          "label": "订阅",
+          "netCents": 10300,
+          "breakdown": []
+        },
+        {
+          "id": "shopping",
+          "label": "购物",
+          "netCents": 5300,
+          "breakdown": [
+            {
+              "label": "Amazon 非杂货网购",
+              "netCents": 3000
+            },
+            {
+              "label": "线下购物",
+              "netCents": 2300
+            }
+          ]
+        }
+      ],
+      "pieDenominatorCents": 44850,
+      "negativeCategoryNetCents": 0
+    }
+  },
+  "issues": [
+    {
+      "kind": "pending",
+      "text": "合成待入账，尚无已入账记录。",
+      "amountCents": 800,
+      "includedInSpending": false,
+      "currentImpactCents": 0
+    }
+  ],
+  "canAskGpt": true
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 59">
+  <!-- 管家, drawn as a running-hand signature; the final sweep is part of 家. -->
+  <g transform="translate(10 0) skewX(-9)" fill="none" stroke="#171717" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="2.7" d="M14 10q-2 6-8 12m5-7 14-3m-7 3 3 5m13-12q-2 7-8 12m5-7 16-3m-10 4 4 5"/>
+    <path stroke-width="2.5" d="m25 19 3 4m-17 3-3 7m3-7q15-4 33-5l-5 8"/>
+    <path stroke-width="3" d="m17 29-2 21m2-21 17-3-2 8-15 2m-1 4q10-2 23-3l-3 8-20 4"/>
+    <path stroke-width="2.6" d="m65 7 6 5m-17 5-3 8m3-8q17-6 34-5l-5 8m-24 4 20-5"/>
+    <path stroke-width="2.8" d="M69 21q-6 7-17 11m14-6q10 6 8 18-1 9-6 9l-7-4m8-17q-7 8-19 13m22-8q-9 10-23 15m37-27-11 9"/>
+    <path stroke-width="2.5" d="M75 31q10 12 20 13 8 1 14-5"/>
+    <path stroke-width="1.1" d="M35 54q20-4 38-2t30-3"/>
+  </g>
+</svg>

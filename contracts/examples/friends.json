@@ -1,0 +1,269 @@
+{
+  "register": {
+    "request": {
+      "invite": "demo-invite-code-0123456789",
+      "username": "demo.friend",
+      "password": "demo-friend-password"
+    },
+    "fullInvite": "demo-invite-code-full-000000",
+    "pending": {
+      "status": "pending",
+      "message": "朋友名额已满，已把你的申请发给管理员。批准后就能用刚才的用户名和密码登录。"
+    },
+    "negative": [
+      {
+        "name": "缺少邀请码",
+        "value": {
+          "username": "demo.friend",
+          "password": "demo-friend-password"
+        }
+      },
+      {
+        "name": "密码太短",
+        "value": {
+          "invite": "demo-invite-code-0123456789",
+          "username": "demo.friend",
+          "password": "short"
+        }
+      },
+      {
+        "name": "用户名含空格",
+        "value": {
+          "invite": "demo-invite-code-0123456789",
+          "username": "demo friend",
+          "password": "demo-friend-password"
+        }
+      }
+    ]
+  },
+  "me": {
+    "owner": {
+      "userId": "demo-owner",
+      "username": "示例本人",
+      "role": "owner",
+      "isAdmin": true,
+      "aiConsent": true,
+      "canChangePassword": false,
+      "bankLimit": null,
+      "banksUsed": 2,
+      "pendingRequests": []
+    },
+    "member": {
+      "userId": "m_demo01",
+      "username": "demo.friend",
+      "role": "member",
+      "isAdmin": false,
+      "aiConsent": null,
+      "canChangePassword": true,
+      "bankLimit": 3,
+      "banksUsed": 3,
+      "pendingRequests": []
+    }
+  },
+  "settings": {
+    "request": {
+      "aiConsent": false
+    },
+    "negative": [
+      {
+        "name": "不是布尔值",
+        "value": {
+          "aiConsent": "yes"
+        }
+      }
+    ]
+  },
+  "password": {
+    "request": {
+      "current": "demo-friend-password",
+      "new": "another-demo-password"
+    }
+  },
+  "delete": {
+    "request": {
+      "confirm": "删除我的账本"
+    },
+    "negative": [
+      {
+        "name": "确认文字不对",
+        "value": {
+          "confirm": "删除"
+        }
+      }
+    ]
+  },
+  "more": {
+    "request": {
+      "kind": "bank",
+      "note": "还有一张示例信用卡"
+    },
+    "negative": [
+      {
+        "name": "未知类型",
+        "value": {
+          "kind": "member"
+        }
+      }
+    ]
+  },
+  "invite": {
+    "id": "inv_demo0001",
+    "url": "https://ledger.example.test/?invite=demo-invite-code-0123456789",
+    "expiresAt": "2026-03-10T18:00:00Z"
+  },
+  "invites": {
+    "invites": [
+      {
+        "id": "inv_demo0001",
+        "createdAt": "2026-03-07T18:00:00Z",
+        "expiresAt": "2026-03-10T18:00:00Z",
+        "status": "open",
+        "usedBy": null
+      },
+      {
+        "id": "inv_demo0000",
+        "createdAt": "2026-03-01T18:00:00Z",
+        "expiresAt": "2026-03-08T18:00:00Z",
+        "status": "used",
+        "usedBy": "m_demo01"
+      }
+    ]
+  },
+  "users": {
+    "activeMembers": 1,
+    "maxMembers": 4,
+    "bankLimitPerMember": 3,
+    "users": [
+      {
+        "userId": "demo-owner",
+        "username": "示例本人",
+        "role": "owner",
+        "createdAt": "2026-01-01T00:00:00Z",
+        "disabled": false,
+        "banks": 2,
+        "bankLimit": null,
+        "aiConsent": true,
+        "aiUsageToday": 12,
+        "aiUsage30d": 310,
+        "lastLoginAt": "2026-03-07T17:00:00Z",
+        "aiTodayPercent": 30,
+        "aiMonthPercent": 9,
+        "aiToday": {
+          "classify": {
+            "used": 12,
+            "limit": 40
+          },
+          "receipt": {
+            "used": 3,
+            "limit": 30
+          },
+          "report": {
+            "used": 0,
+            "limit": 4
+          },
+          "chat": {
+            "used": 6,
+            "limit": 40
+          }
+        }
+      },
+      {
+        "userId": "m_demo01",
+        "username": "demo.friend",
+        "role": "member",
+        "createdAt": "2026-03-02T00:00:00Z",
+        "disabled": false,
+        "banks": 3,
+        "bankLimit": 3,
+        "aiConsent": false,
+        "aiUsageToday": 0,
+        "aiUsage30d": 0,
+        "lastLoginAt": "2026-03-06T20:00:00Z",
+        "aiTodayPercent": 0,
+        "aiMonthPercent": 0,
+        "aiToday": {
+          "classify": {
+            "used": 0,
+            "limit": 40
+          },
+          "receipt": {
+            "used": 0,
+            "limit": 30
+          },
+          "report": {
+            "used": 0,
+            "limit": 4
+          },
+          "chat": {
+            "used": 0,
+            "limit": 40
+          }
+        }
+      }
+    ],
+    "banksTotal": 5,
+    "bankBudget": 20
+  },
+  "requests": {
+    "requests": [
+      {
+        "id": "req_demo0001",
+        "kind": "bank",
+        "username": "demo.friend",
+        "userId": "m_demo01",
+        "note": "还有一张示例信用卡",
+        "status": "pending",
+        "createdAt": "2026-03-07T16:00:00Z",
+        "decidedAt": null
+      },
+      {
+        "id": "req_demo0002",
+        "kind": "join",
+        "username": "demo.late",
+        "userId": null,
+        "note": null,
+        "status": "pending",
+        "createdAt": "2026-03-07T15:00:00Z",
+        "decidedAt": null
+      }
+    ]
+  },
+  "bankLimit": {
+    "request": {
+      "limit": 5
+    },
+    "negative": [
+      {
+        "name": "超过 20",
+        "value": {
+          "limit": 21
+        }
+      },
+      {
+        "name": "不是整数",
+        "value": {
+          "limit": "5"
+        }
+      }
+    ]
+  },
+  "resetLink": {
+    "url": "https://ledger.example.test/?reset=demo-reset-code-0123456789",
+    "expiresAt": "2026-03-08T18:00:00Z"
+  },
+  "reset": {
+    "request": {
+      "code": "demo-reset-code-0123456789",
+      "password": "brand-new-demo-pass"
+    },
+    "negative": [
+      {
+        "name": "密码太短",
+        "value": {
+          "code": "demo-reset-code-0123456789",
+          "password": "short"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "messages": [
+      {"role": "user", "content": "转给示例朋友的 Zelle 是赠予"}
+    ]
+  },
+  "negative": [
+    {"name": "最后一条不是本人", "value": {"messages": [{"role": "assistant", "content": "您好"}]}},
+    {"name": "空对话", "value": {"messages": []}},
+    {"name": "未知角色", "value": {"messages": [{"role": "system", "content": "x"}]}}
+  ],
+  "response": {
+    "reply": "好的，先生。以后转给示例朋友的 Zelle 都算作赠予，待核实事项里的那几笔已经计入本月消费。",
+    "actions": [{"kind": "payee_category", "summary": "转给 示例朋友 的钱 → 赠予"}],
+    "version": "demo-2026-03-06-v1"
+  }
+}

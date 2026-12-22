@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "main.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{tests/**,var/**,.venv/**,docs/**}"
+    }
+  },
+  "crons": [
+    {
+      "path": "/internal/cron/reports",
+      "schedule": "10 15 * * *"
+    }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "claude/**": false,
+      "feat/**": false,
+      "fix/**": false,
+      "contracts/**": false,
+      "docs/**": false,
+      "chore/**": false
+    }
+  },
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- ."
+}

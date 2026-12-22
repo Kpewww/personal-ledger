@@ -1,0 +1,95 @@
+{
+  "request": {
+    "link": {
+      "email": "owner@example.com"
+    },
+    "verify": {
+      "token": "demo-login-token-0123456789"
+    },
+    "password": {
+      "username": "demo-owner",
+      "password": "demo-password-synthetic"
+    }
+  },
+  "responses": {
+    "link": {
+      "accepted": true,
+      "expiresInSeconds": 900
+    },
+    "session": {
+      "email": "owner@example.com",
+      "expiresAt": "2026-03-21T18:00:00Z"
+    },
+    "passwordSession": {
+      "email": "demo-owner",
+      "expiresAt": "2026-06-05T18:00:00Z"
+    }
+  },
+  "setCookie": "finance_session=<opaque>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=1209600",
+  "negative": [
+    {
+      "name": "令牌无效、过期或已使用",
+      "route": "POST /session/verify",
+      "body": {
+        "token": "expired-or-used-token-000"
+      },
+      "status": 401,
+      "code": "UNAUTHENTICATED"
+    },
+    {
+      "name": "令牌格式错误",
+      "route": "POST /session/verify",
+      "body": {
+        "token": "short"
+      },
+      "status": 400,
+      "code": "BAD_REQUEST"
+    },
+    {
+      "name": "多余字段",
+      "route": "POST /session/link",
+      "body": {
+        "email": "owner@example.com",
+        "next": "https://evil.example"
+      },
+      "status": 400,
+      "code": "BAD_REQUEST"
+    },
+    {
+      "name": "未登录读取会话",
+      "route": "GET /session",
+      "status": 401,
+      "code": "UNAUTHENTICATED",
+      "scenario": "signed-out"
+    },
+    {
+      "name": "密码错误",
+      "route": "POST /session/password",
+      "body": {
+        "username": "demo-owner",
+        "password": "wrong-password"
+      },
+      "status": 401,
+      "code": "UNAUTHENTICATED"
+    },
+    {
+      "name": "用户名不存在（与密码错误响应相同）",
+      "route": "POST /session/password",
+      "body": {
+        "username": "nobody",
+        "password": "demo-password-synthetic"
+      },
+      "status": 401,
+      "code": "UNAUTHENTICATED"
+    },
+    {
+      "name": "缺少密码",
+      "route": "POST /session/password",
+      "body": {
+        "username": "demo-owner"
+      },
+      "status": 400,
+      "code": "BAD_REQUEST"
+    }
+  ]
+}
